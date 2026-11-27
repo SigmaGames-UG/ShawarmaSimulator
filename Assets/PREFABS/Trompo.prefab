@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5815196562184708198}
   - component: {fileID: 3859045894029112388}
   m_Layer: 0
-  m_Name: Carne
+  m_Name: Trompo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebc513a5c87f66740acae238ecd5feb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemRecogible
-  nombreHerramienta: Carne
+  nombreHerramienta: Trompo
   iconoHerramienta: {fileID: 0}
   posicionEnMano: {x: 0, y: 0, z: 0}
   rotacionEnMano: {x: 0, y: 0, z: 0}

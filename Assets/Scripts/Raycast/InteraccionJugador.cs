@@ -124,13 +124,14 @@ public class InteraccionJugador : MonoBehaviour
                 }
             }
 
+            // CASO B: BANDEJA DE LECHUGA
             else if (bandeja != null)
             {
                 if (bandeja.porcionesActuales == 0)
                 {
                     if (inventario.ObtenerNombreActual() == "Lechuga")
                     {
-                        MostrarIcono(iconoTeclaE);
+                        MostrarIconoYTexto(iconoTeclaE, "Presiona E para llenar la bandeja");
 
                         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                         {
@@ -151,9 +152,9 @@ public class InteraccionJugador : MonoBehaviour
                     }
                     else
                     {
-                        MostrarIcono(iconoTeclaR);
+                        MostrarIconoYTexto(iconoTeclaE, "Presiona E para tomar una porcion de lechuga");
 
-                        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                         {
                             bandeja.SacarPorcion(inventario);
                         }

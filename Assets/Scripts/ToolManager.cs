@@ -17,7 +17,7 @@ public class ToolManager : MonoBehaviour
 
     void Start()
     {
-        if (textoEnPantalla == null /*|| imagenEnPantalla == null*/)
+        if (textoEnPantalla == null)
             Debug.LogError("ToolManager: UI references are not assigned.", this);
         tools = new SimpleArrayList<string>(1);
         toolSprites = new SimpleArrayList<Sprite>(1);
@@ -48,18 +48,17 @@ public class ToolManager : MonoBehaviour
             if (!pudoUsarse)
                 return;
 
-            
             if (aderezo.EstaVacio())
             {
                 ConsumirHerramientaActual();
             }
         }
-
         else
         {
             ConsumirHerramientaActual();
         }
     }
+
     public void ConsumirHerramientaActual()
     {
         if (tools.Count == 0) return;
@@ -72,12 +71,34 @@ public class ToolManager : MonoBehaviour
         ActualizarPantalla();
     }
 
+    private string NormalizarNombreHerramienta(string nombre, GameObject objetoFisico, ItemRecogible item)
+    {
+        string candidato = !string.IsNullOrWhiteSpace(nombre)
+            ? nombre.Trim()
+            : (item != null && !string.IsNullOrWhiteSpace(item.nombreHerramienta)
+                ? item.nombreHerramienta.Trim()
+                : objetoFisico.name.Replace("(Clone)", "").Trim());
+
+        if (candidato.Equals("Trompo", System.StringComparison.OrdinalIgnoreCase) ||
+            candidato.Equals("TrompoCarne", System.StringComparison.OrdinalIgnoreCase) ||
+            objetoFisico.name.IndexOf("Trompo", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return "Trompo";
+        }
+
+        return candidato;
+    }
+
     public void AgregarHerramienta(string nombre, Sprite icono, GameObject objetoFisico)
     {
-        if (tools.Count >= 1) return;
+        if (tools.Count >= 1 || objetoFisico == null) return;
 
-        tools.Add(nombre);
-        toolSprites.Add(icono);
+        ItemRecogible item = objetoFisico.GetComponentInChildren<ItemRecogible>();
+        string nombreFinal = NormalizarNombreHerramienta(nombre, objetoFisico, item);
+        Sprite iconoFinal = icono != null ? icono : (item != null ? item.iconoHerramienta : null);
+
+        tools.Add(nombreFinal);
+        toolSprites.Add(iconoFinal);
         toolModels.Add(objetoFisico);
 
         rotacionOriginal = objetoFisico.transform.rotation;
@@ -85,7 +106,6 @@ public class ToolManager : MonoBehaviour
 
         objetoFisico.transform.SetParent(posicionMano, true);
 
-        ItemRecogible item = objetoFisico.GetComponent<ItemRecogible>();
         if (item != null)
         {
             objetoFisico.transform.localPosition = item.posicionEnMano;
@@ -96,7 +116,6 @@ public class ToolManager : MonoBehaviour
             objetoFisico.transform.localPosition = Vector3.zero;
             objetoFisico.transform.localRotation = Quaternion.identity;
         }
-
 
         Collider[] colliders = objetoFisico.GetComponentsInChildren<Collider>();
         foreach (Collider c in colliders)
@@ -112,6 +131,7 @@ public class ToolManager : MonoBehaviour
         }
 
         ActualizarPantalla();
+        Debug.Log("Herramienta en mano: " + nombreFinal);
     }
 
     public bool TieneHerramientas()
@@ -131,11 +151,11 @@ public class ToolManager : MonoBehaviour
         objetoEnMano.transform.localScale = escalaOriginal;
 
         Collider[] colliders = objetoEnMano.GetComponentsInChildren<Collider>();
-        float alturaParaSubir = 0.2f; 
+        float alturaParaSubir = 0.2f;
         foreach (Collider c in colliders)
         {
             c.enabled = true;
-            alturaParaSubir = c.bounds.extents.y;
+            alturaParaSubir = Mathf.Max(alturaParaSubir, c.bounds.extents.y);
         }
 
         Rigidbody[] rbs = objetoEnMano.GetComponentsInChildren<Rigidbody>();
@@ -174,14 +194,17 @@ public class ToolManager : MonoBehaviour
             }
         }
     }
-    
+
     public GameObject ObtenerObjetoFisicoActual()
     {
         if (toolModels.Count > 0) return toolModels.Get(0);
         return null;
     }
+
     void ActualizarPantalla()
     {
+        if (textoEnPantalla == null) return;
+
         if (tools.Count == 0)
         {
             textoEnPantalla.text = "Manos vacías";

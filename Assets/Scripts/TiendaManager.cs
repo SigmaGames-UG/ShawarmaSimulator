@@ -16,6 +16,8 @@ public class TiendaManager : MonoBehaviour
 
     [Header("Ordenamiento de botones")]
     public Transform panelBotonesTienda;
+    [Header("Carrito")]
+    [SerializeField] private TextMeshProUGUI textoResumenCarrito;
 
     private IngredienteBoton[] botonesIngredientes;
     private ManagerExperiencia managerExperiencia;
@@ -175,6 +177,7 @@ public class TiendaManager : MonoBehaviour
     {
         if (panelTienda != null) panelTienda.SetActive(false);
         if (panelCarrito != null) panelCarrito.SetActive(true);
+        ActualizarResumenCarrito();
     }
 
     public void CerrarCelular()
@@ -268,8 +271,43 @@ public class TiendaManager : MonoBehaviour
         carritoIconos.Add(icono);
         carritoPrecios.Add(precio);
         Debug.Log("Añadido al carrito: " + nombre + " ($" + precio + ")");
-    }
 
+        ActualizarResumenCarrito();
+    }
+    private void ActualizarResumenCarrito()
+    {
+        if (textoResumenCarrito == null) return;
+
+        if (carritoNombres.Count == 0)
+        {
+            textoResumenCarrito.text = "Carrito vacío";
+            return;
+        }
+
+        Dictionary<string, int> cantidades = new Dictionary<string, int>();
+        List<string> ordenAparicion = new List<string>();
+
+        foreach (string nombre in carritoNombres)
+        {
+            if (string.IsNullOrEmpty(nombre)) continue;
+
+            if (!cantidades.ContainsKey(nombre))
+            {
+                cantidades[nombre] = 0;
+                ordenAparicion.Add(nombre);
+            }
+
+            cantidades[nombre]++;
+        }
+
+        List<string> partesResumen = new List<string>();
+        foreach (string nombre in ordenAparicion)
+        {
+            partesResumen.Add($"{cantidades[nombre]}x {nombre}");
+        }
+
+        textoResumenCarrito.text = string.Join(", ", partesResumen);
+    }
     public void ComprarCarrito()
     {
         if (carritoPrefabs.Count == 0)
@@ -310,6 +348,7 @@ public class TiendaManager : MonoBehaviour
             carritoNombres.Clear();
             carritoIconos.Clear();
             carritoPrecios.Clear();
+            ActualizarResumenCarrito();
 
             CerrarCelular();
         }
