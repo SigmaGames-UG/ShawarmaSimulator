@@ -1,3 +1,4 @@
+using ED262C;
 using UnityEngine;
 using TMPro;
 using UnityEngine.InputSystem;
@@ -19,15 +20,15 @@ public class ToolManager : MonoBehaviour
     {
         if (textoEnPantalla == null)
             Debug.LogError("ToolManager: UI references are not assigned.", this);
-        tools = new SimpleArrayList<string>(1);
-        toolSprites = new SimpleArrayList<Sprite>(1);
-        toolModels = new SimpleArrayList<GameObject>(1);
+        tools = new SimpleArrayList<string>();
+        toolSprites = new SimpleArrayList<Sprite>();
+        toolModels = new SimpleArrayList<GameObject>();
         ActualizarPantalla();
     }
 
     public string ObtenerNombreActual()
     {
-        if (tools.Count > 0) return tools.Get(0);
+        if (tools.Count > 0) return tools[0];
         return "";
     }
 
@@ -36,7 +37,7 @@ public class ToolManager : MonoBehaviour
         if (tools.Count == 0)
             return;
 
-        GameObject objetoActual = toolModels.Get(0);
+        GameObject objetoActual = toolModels[0];
 
         AderezoUsable aderezo =
             objetoActual.GetComponentInChildren<AderezoUsable>();
@@ -63,7 +64,7 @@ public class ToolManager : MonoBehaviour
     {
         if (tools.Count == 0) return;
 
-        Destroy(toolModels.Get(0));
+        Destroy(toolModels[0]);
         tools.RemoveAt(0);
         toolSprites.RemoveAt(0);
         toolModels.RemoveAt(0);
@@ -143,7 +144,7 @@ public class ToolManager : MonoBehaviour
     {
         if (tools.Count == 0) return;
 
-        GameObject objetoEnMano = toolModels.Get(0);
+        GameObject objetoEnMano = toolModels[0];
 
         objetoEnMano.transform.SetParent(null, true);
 
@@ -178,7 +179,7 @@ public class ToolManager : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame && tools.Count > 0)
         {
-            GameObject objetoEnMano = toolModels.Get(0);
+            GameObject objetoEnMano = toolModels[0];
             CajaDelivery infoCaja = objetoEnMano.GetComponent<CajaDelivery>();
 
             if (infoCaja != null)
@@ -197,7 +198,7 @@ public class ToolManager : MonoBehaviour
 
     public GameObject ObtenerObjetoFisicoActual()
     {
-        if (toolModels.Count > 0) return toolModels.Get(0);
+        if (toolModels.Count > 0) return toolModels[0];
         return null;
     }
 
@@ -211,6 +212,6 @@ public class ToolManager : MonoBehaviour
             return;
         }
 
-        textoEnPantalla.text = "En la mano: " + tools.Get(0);
+        textoEnPantalla.text = "En la mano: " + tools[0];
     }
 }

@@ -1,55 +1,89 @@
-using ED262C;
-using UnityEngine;
+using System;
 
-public class SimpleLinkedQueue<T> : ISimpleQueue<T>
+namespace ED262C
 {
-    LinkedNode<T> first;
-    LinkedNode<T> last;
-
-    public int Count { get; private set; }
-    
-    public bool IsEmpty 
+    public class SimpleLinkedQueue<T> : ISimpleQueue<T>
     {
-        get { return first == null; }
-    }
+        // Referencias al primer y ultimo nodo
+        LinkedNode<T> first = null;
+        LinkedNode<T> last = null;
 
-    public T Dequeue()
-    {
-        T item = first.value;
-        first = first.next;
+        // Cantidad de elementos guardados en la lista
+        int count = 0;
 
-        if (first == null)
+        public int Count => count;
+
+        public bool IsEmpty => count == 0;
+
+        // Igual que en List y Stack
+        public void Clear()
         {
+            // Si borramos el primero y ultimo, todo lo demas queda aislado
+            // No hay ningun objeto referenciando a esos nodos
+            // En ese caso, el Garbage Collector borra todo automaticamente
+            first = null;
             last = null;
+            count = 0;
         }
-        else
+
+        public T Dequeue()
         {
-            first.prev = null;
+            if (IsEmpty) throw new InvalidOperationException("Cannot Dequeue from empty Queue");
+            
+            T result = first.value;
+            first = first.next;
+
+            // Solo si queda al menos un nodo, le sacamos el prev al primero
+            if (first != null) first.prev = null;
+            count--;
+            return result;
         }
-        Count--;
-        return item;
-    }
 
-    public void Enqueue(T Item)
-    {
-        LinkedNode<T> newNode = new LinkedNode<T>(Item);
-
-        if (IsEmpty)
+        // Igual que Add de List
+        public void Enqueue(T item)
         {
-            first = newNode;
+            // Creamos un nodo que guarde el dato a insertar
+            LinkedNode<T> newNode = new LinkedNode<T>(item);
+
+            // Si la cola estaba vacia, el nuevo nodo es el primero Y ultimo
+            if (count == 0) first = newNode;
+
+            // Si no, conectamos al nuevo nodo con el que era ultimo
+            else
+            {
+                newNode.prev = last;
+                last.next = newNode;
+            }
+
+            // El ultimo ahora es el nuevo y subimos count
             last = newNode;
+            count++;
         }
-        else
-        {
-            last.next = newNode;
-            newNode.prev = last;
-            last = newNode;
-        }
-        Count++;
-    }
 
-    public T Peek()
-    {
-        return first.value;
+        // Igual que Stack, pero con el primero
+        public T Peek()
+        {
+            if (IsEmpty) throw new InvalidOperationException("Cannot Peek from empty Queue");
+            return first.value;
+        }
+
+        public T[] ToArray()
+        {
+            // Este es el array que devolvemos
+            T[] result = new T[count];
+
+            // Empezamos desde el primer nodo, pasamos uno por uno
+            LinkedNode<T> current = first;
+            for (int i = 0; i < count; i++)
+            {
+                // Guardamos lo que esta en este nodo, en el indice actual
+                result[i] = current.value;
+
+                // Pasamos al siguiente
+                current = current.next;
+            }
+
+            return result;
+        }
     }
 }

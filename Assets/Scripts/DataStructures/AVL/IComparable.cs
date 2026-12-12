@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using ED262C;
 public class BST<T> where T : IComparable<T>
 {
     protected TreeNode<T> root;
@@ -45,16 +45,16 @@ public class BST<T> where T : IComparable<T>
     }
 
 
-    public List<T> ObtenerValoresEnOrden()
+    public ISimpleList<T> ObtenerValoresEnOrden()
     {
-        List<T> resultado = new List<T>();
+        ISimpleList<T> resultado = new SimpleArrayList<T>();
 
         RecorrerEnOrden(root, resultado);
 
         return resultado;
     }
 
-    private void RecorrerEnOrden(TreeNode<T> nodo, List<T> resultado)
+    private void RecorrerEnOrden(TreeNode<T> nodo, ISimpleList<T> resultado)
     {
         if (nodo == null)
             return;

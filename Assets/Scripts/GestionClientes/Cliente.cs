@@ -1,3 +1,4 @@
+using ED262C;
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
     public enum Estado { EsperandoAtencion, EsperandoComida, Satisfecho, Pararse, Enojado }
     public Estado estadoActual = Estado.EsperandoAtencion;
 
-    public System.Collections.Generic.Queue<string> pedido = new System.Collections.Generic.Queue<string>();
+    public ISimpleQueue<string> pedido = new SimpleLinkedQueue<string>();
     public TextMeshProUGUI textoPedido;
     public ClienteQueue miColaCliente;
 
@@ -153,7 +154,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         return resultado;
     }
 
-    public void ValidarYAtenderShawarma(List<string> ingredientesShawarmaEntregado)
+    public void ValidarYAtenderShawarma(ISimpleList<string> ingredientesShawarmaEntregado)
     {
         if (atendidoOFrustrado) return;
         atendidoOFrustrado = true;
@@ -237,14 +238,16 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         Salir();
     }
 
-    private bool EsPedidoCorrecto(List<string> entregados)
+    private bool EsPedidoCorrecto(ISimpleList<string> entregados)
     {
         if (entregados == null || entregados.Count != pedido.Count) return false;
 
-        List<string> copia = new List<string>(pedido);
-        foreach (string ingrediente in entregados)
+        // Copia del pedido para ir tachando los ingredientes entregados
+        ISimpleList<string> copia = new SimpleArrayList<string>();
+        copia.AddRange(pedido.ToArray());
+        for (int i = 0; i < entregados.Count; i++)
         {
-            if (!copia.Remove(ingrediente)) return false;
+            if (!copia.Remove(entregados[i])) return false;
         }
         return true;
     }

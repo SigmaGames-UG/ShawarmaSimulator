@@ -1,3 +1,4 @@
+using ED262C;
 using UnityEngine;
 
 public class PathfindingGraph : MonoBehaviour

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using ED262C;
 using UnityEngine;
 
 public class AimGlow : MonoBehaviour
@@ -20,7 +20,7 @@ public class AimGlow : MonoBehaviour
 
     private void Awake()
     {
-        var list = new List<Renderer>();
+        var list = new SimpleArrayList<Renderer>();
         foreach (var r in GetComponentsInChildren<Renderer>())
         {
             if (r is MeshRenderer || r is SkinnedMeshRenderer)

@@ -1,3 +1,4 @@
+using ED262C;
 using System;
 
 public static class Dijkstra
@@ -52,7 +53,7 @@ public static class Dijkstra
 
             for (int i = 0; i < edges.Count; i++)
             {
-                Edge<T> edge = edges.Get(i);
+                Edge<T> edge = edges[i];
                 int neighbor = Array.IndexOf(vertices, edge.Destination);
 
                 if (neighbor < 0 || settled[neighbor])

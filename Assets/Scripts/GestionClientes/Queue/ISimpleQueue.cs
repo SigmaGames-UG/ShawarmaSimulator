@@ -1,9 +1,15 @@
-using UnityEngine;
-
-public interface ISimpleQueue<T>
+namespace ED262C
 {
-    public void Enqueue(T Item);
-    public T Peek();
-    public T Dequeue();
-    public bool IsEmpty { get; }
+    // Reciclamos ISimpleStack
+    // Cambiamos Push -> Enqueue, Pop -> Dequeue
+    public interface ISimpleQueue<T>
+    {
+        public int Count { get; }
+        public bool IsEmpty { get; }
+        public void Enqueue(T item);
+        public T Dequeue();
+        public T Peek();
+        public void Clear();
+        public T[] ToArray();
+    }
 }

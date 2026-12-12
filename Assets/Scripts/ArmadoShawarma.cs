@@ -1,13 +1,13 @@
-using System.Collections.Generic;
+using ED262C;
 using UnityEngine;
 
 public class ArmadoShawarma : MonoBehaviour
 {
     private ISimpleStack<GameObject> pilaIngredientes =
-        new SimpleArrayStack<GameObject>(10);
+        new SimpleArrayStack<GameObject>();
 
     private ISimpleStack<string> nombresIngredientes =
-        new SimpleArrayStack<string>(10);
+        new SimpleArrayStack<string>();
 
     public Transform puntoDeApoyo;
     public float alturaPorIngrediente = 0.05f;
@@ -88,7 +88,7 @@ public class ArmadoShawarma : MonoBehaviour
 
     public void TirarShawarma()
     {
-        while (!pilaIngredientes.IsEmpty())
+        while (!pilaIngredientes.IsEmpty)
         {
             Destroy(pilaIngredientes.Pop());
             nombresIngredientes.Pop();
@@ -104,10 +104,10 @@ public class ArmadoShawarma : MonoBehaviour
         
         int cantidadTotal = pilaIngredientes.Count;
         string[] arrayTemporal = new string[cantidadTotal];
-        List<string> listaParaExperiencia = new List<string>();
+        ISimpleList<string> listaParaExperiencia = new SimpleArrayList<string>();
 
         int indice = 0;
-        while (!pilaIngredientes.IsEmpty())
+        while (!pilaIngredientes.IsEmpty)
         {
             Destroy(pilaIngredientes.Pop());
 

@@ -1,3 +1,4 @@
+using ED262C;
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -32,7 +33,7 @@ public class TiendaManager : MonoBehaviour
     {
         if (panelBotonesTienda == null) return;
 
-        var botones = new List<IngredienteBoton>();
+        var botones = new SimpleArrayList<IngredienteBoton>();
         foreach (Transform hijo in panelBotonesTienda)
         {
             if (hijo.TryGetComponent(out IngredienteBoton boton))
@@ -90,10 +91,10 @@ public class TiendaManager : MonoBehaviour
     public Sprite icontrompo;
     public Sprite iconLechuga;
 
-    private List<GameObject> carritoPrefabs = new List<GameObject>();
-    private List<string> carritoNombres = new List<string>();
-    private List<Sprite> carritoIconos = new List<Sprite>();
-    private List<int> carritoPrecios = new List<int>();
+    private ISimpleList<GameObject> carritoPrefabs = new SimpleArrayList<GameObject>();
+    private ISimpleList<string> carritoNombres = new SimpleArrayList<string>();
+    private ISimpleList<Sprite> carritoIconos = new SimpleArrayList<Sprite>();
+    private ISimpleList<int> carritoPrecios = new SimpleArrayList<int>();
 
     void Update()
     {
@@ -285,10 +286,11 @@ public class TiendaManager : MonoBehaviour
         }
 
         Dictionary<string, int> cantidades = new Dictionary<string, int>();
-        List<string> ordenAparicion = new List<string>();
+        ISimpleList<string> ordenAparicion = new SimpleArrayList<string>();
 
-        foreach (string nombre in carritoNombres)
+        for (int i = 0; i < carritoNombres.Count; i++)
         {
+            string nombre = carritoNombres[i];
             if (string.IsNullOrEmpty(nombre)) continue;
 
             if (!cantidades.ContainsKey(nombre))
@@ -300,13 +302,14 @@ public class TiendaManager : MonoBehaviour
             cantidades[nombre]++;
         }
 
-        List<string> partesResumen = new List<string>();
-        foreach (string nombre in ordenAparicion)
+        ISimpleList<string> partesResumen = new SimpleArrayList<string>();
+        for (int i = 0; i < ordenAparicion.Count; i++)
         {
+            string nombre = ordenAparicion[i];
             partesResumen.Add($"{cantidades[nombre]}x {nombre}");
         }
 
-        textoResumenCarrito.text = string.Join(", ", partesResumen);
+        textoResumenCarrito.text = string.Join(", ", partesResumen.ToArray());
     }
     public void ComprarCarrito()
     {
@@ -323,9 +326,9 @@ public class TiendaManager : MonoBehaviour
         }
 
         int costoTotal = 0;
-        foreach (int precio in carritoPrecios)
+        for (int i = 0; i < carritoPrecios.Count; i++)
         {
-            costoTotal += precio;
+            costoTotal += carritoPrecios[i];
         }
 
         if (ManagerExperiencia.Instancia != null && ManagerExperiencia.Instancia.GastarDinero(costoTotal))

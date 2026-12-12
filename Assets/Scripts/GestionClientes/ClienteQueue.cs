@@ -1,3 +1,4 @@
+using ED262C;
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ public class ClienteQueue : MonoBehaviour
 
     [Header("Lista de Prefabs de Clientes")]
     [Tooltip("Arrastra aquí varios prefabs de personajes diferentes.")]
-    [SerializeField] private List<Cliente> listaPrefabsClientes = new List<Cliente>();
+    [SerializeField] private Cliente[] listaPrefabsClientes = new Cliente[0];
 
     [SerializeField] private PathfindingGraph pathfinding;
     private readonly HashSet<Transform> sillasReservadas = new();
@@ -32,8 +33,8 @@ public class ClienteQueue : MonoBehaviour
 
     private float temporizadorSpawn = 0f;
 
-    private SimpleLinkedQueue<Cliente> clientQueue = new SimpleLinkedQueue<Cliente>();
-    private List<Cliente> listaClientesEnEspera = new List<Cliente>();
+    private ISimpleQueue<Cliente> clientQueue = new SimpleLinkedQueue<Cliente>();
+    private ISimpleList<Cliente> listaClientesEnEspera = new SimpleArrayList<Cliente>();
 
     [Header("Interfaz de Usuario")]
     public TextMeshProUGUI textoPedidosUI;
@@ -107,9 +108,9 @@ public class ClienteQueue : MonoBehaviour
 
     public void CreateClientAutomatico()
     {
-        if (listaPrefabsClientes == null || listaPrefabsClientes.Count == 0 || spawnPoint == null) return;
+        if (listaPrefabsClientes == null || listaPrefabsClientes.Length == 0 || spawnPoint == null) return;
 
-        Cliente prefabAleatorio = listaPrefabsClientes[Random.Range(0, listaPrefabsClientes.Count)];
+        Cliente prefabAleatorio = listaPrefabsClientes[Random.Range(0, listaPrefabsClientes.Length)];
         if (prefabAleatorio == null) return;
 
         int indexEnFila = listaClientesEnEspera.Count;
@@ -144,7 +145,7 @@ public class ClienteQueue : MonoBehaviour
 
     public void RemoverClienteDeCola(Cliente clienteAEliminar)
     {
-        int indice = listaClientesEnEspera.IndexOf(clienteAEliminar);
+        int indice = BuscarIndiceEnEspera(clienteAEliminar);
         if (indice < 0) return;
 
         listaClientesEnEspera.RemoveAt(indice);
@@ -153,7 +154,7 @@ public class ClienteQueue : MonoBehaviour
         xpObserver.Desuscribir(clienteAEliminar);
 
         int n = clientQueue.Count;
-        SimpleLinkedQueue<Cliente> colaTemporal = new SimpleLinkedQueue<Cliente>();
+        ISimpleQueue<Cliente> colaTemporal = new SimpleLinkedQueue<Cliente>();
 
         for (int i = 0; i < n; i++)
         {
@@ -169,6 +170,16 @@ public class ClienteQueue : MonoBehaviour
             EnviarPrimeroAlPedido();
 
         ActualizarTodasLasPosiciones();
+    }
+
+    // ISimpleList no tiene IndexOf, asi que buscamos a mano el indice del cliente
+    private int BuscarIndiceEnEspera(Cliente cliente)
+    {
+        for (int i = 0; i < listaClientesEnEspera.Count; i++)
+        {
+            if (listaClientesEnEspera[i] == cliente) return i;
+        }
+        return -1;
     }
 
     public bool EsPrimeroEnFila(Cliente cliente)

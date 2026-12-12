@@ -1,3 +1,4 @@
+using ED262C;
 using System;
 using System.Collections.Generic;
 using static IGraph;
@@ -47,7 +48,7 @@ public class Graph<T> : IGraph<T>
 
         if (index >= 0)
         {
-            if (edges.Get(index).Weight == weight)
+            if (edges[index].Weight == weight)
                 return false;
 
             edges.RemoveAt(index);
@@ -70,7 +71,7 @@ public class Graph<T> : IGraph<T>
             int index = FindEdgeIndex(edges, to);
 
             if (index >= 0)
-                return edges.Get(index).Weight;
+                return edges[index].Weight;
         }
 
         throw new InvalidOperationException("The requested edge does not exist.");
@@ -107,7 +108,7 @@ public class Graph<T> : IGraph<T>
     {
         for (int i = 0; i < edges.Count; i++)
         {
-            Edge<T> edge = edges.Get(i);
+            Edge<T> edge = edges[i];
 
             if (EqualityComparer<T>.Default.Equals(edge.Destination, destination))
                 return i;

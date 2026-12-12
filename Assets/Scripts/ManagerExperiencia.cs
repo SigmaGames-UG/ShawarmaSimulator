@@ -1,7 +1,9 @@
+using ED262C;
 using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ManagerExperiencia : MonoBehaviour
 {
@@ -16,14 +18,34 @@ public class ManagerExperiencia : MonoBehaviour
     public TextMeshProUGUI textoDineroUI;
 
     [Header("Ingredientes Desbloqueados")]
-    public List<string> ingredientesDesbloqueados = new List<string>() { "Carne", "Lechuga" };
+    // Unity solo puede guardar en el Inspector arrays/List nativos, no nuestras estructuras.
+    // Por eso los valores iniciales se editan en este array (conserva los datos viejos de la escena
+    // gracias a FormerlySerializedAs) y en runtime se copian a una SimpleArrayList.
+    [SerializeField, FormerlySerializedAs("ingredientesDesbloqueados")]
+    private string[] ingredientesIniciales = { "Carne", "Lechuga" };
+
+    private ISimpleList<string> listaIngredientesDesbloqueados;
+
+    public ISimpleList<string> ingredientesDesbloqueados
+    {
+        get
+        {
+            if (listaIngredientesDesbloqueados == null)
+            {
+                listaIngredientesDesbloqueados = new SimpleArrayList<string>();
+                if (ingredientesIniciales != null)
+                    listaIngredientesDesbloqueados.AddRange(ingredientesIniciales);
+            }
+            return listaIngredientesDesbloqueados;
+        }
+    }
 
     private readonly ISimplePriorityQueue<string> ingredientesPendientes =
         new SimpleArrayPriorityQueue<string>();
 
     public event Action IngredientesDesbloqueadosCambiaron;
 
-    public static List<string> ingredientesShawarmaEnMano = new List<string>();
+    public static ISimpleList<string> ingredientesShawarmaEnMano = new SimpleArrayList<string>();
 
     void Awake()
     {
@@ -48,9 +70,6 @@ public class ManagerExperiencia : MonoBehaviour
 
     public void InicializarIngredientesBase()
     {
-        if (ingredientesDesbloqueados == null)
-            ingredientesDesbloqueados = new List<string>();
-
         if (!ingredientesDesbloqueados.Contains("Carne"))
             ingredientesDesbloqueados.Add("Carne");
 

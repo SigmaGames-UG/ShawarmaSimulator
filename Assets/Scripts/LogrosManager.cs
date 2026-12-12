@@ -24,7 +24,7 @@ public class LogrosManager : MonoBehaviour
     }
 
     [Header("Lista de Logros e Imágenes asociadas")]
-    public List<LogroVisual> catalogoLogros = new List<LogroVisual>();
+    public LogroVisual[] catalogoLogros = new LogroVisual[0];
     private Dictionary<string, Sprite> diccionarioLogros = new Dictionary<string, Sprite>();
 
     void Awake()

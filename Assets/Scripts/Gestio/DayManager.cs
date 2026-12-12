@@ -266,8 +266,9 @@ public class DayManager : MonoBehaviour
 
         reporte.AppendLine("=== BALANCE SEMANAL ===");
 
-        foreach (DiaStats dia in dias)
+        for (int i = 0; i < dias.Count; i++)
         {
+            DiaStats dia = dias[i];
             reporte.AppendLine(
                 $"Día {dia.numeroDia}: " +
                 $"{dia.clientesAtendidos} atendidos, " +
@@ -355,6 +356,8 @@ public class DayManager : MonoBehaviour
 
         panelEstadisticas.SetActive(true);
         panelAbierto = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         Time.timeScale = 0f;
     }

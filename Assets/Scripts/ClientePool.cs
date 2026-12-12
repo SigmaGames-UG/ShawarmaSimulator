@@ -1,3 +1,4 @@
+using ED262C;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ public class ClientePool : MonoBehaviour
 {
     public static ClientePool Instancia;
 
-    private Dictionary<string, Queue<Cliente>> poolClientes = new Dictionary<string, Queue<Cliente>>();
+    private Dictionary<string, ISimpleQueue<Cliente>> poolClientes = new Dictionary<string, ISimpleQueue<Cliente>>();
     private Dictionary<Cliente, string> registroClaves = new Dictionary<Cliente, string>();
 
     void Awake()
@@ -20,7 +21,7 @@ public class ClientePool : MonoBehaviour
 
         if (!poolClientes.ContainsKey(clave))
         {
-            poolClientes[clave] = new Queue<Cliente>();
+            poolClientes[clave] = new SimpleLinkedQueue<Cliente>();
         }
 
         Cliente cliente;
@@ -55,7 +56,7 @@ public class ClientePool : MonoBehaviour
 
         if (!poolClientes.ContainsKey(clave))
         {
-            poolClientes[clave] = new Queue<Cliente>();
+            poolClientes[clave] = new SimpleLinkedQueue<Cliente>();
         }
 
         poolClientes[clave].Enqueue(cliente);
