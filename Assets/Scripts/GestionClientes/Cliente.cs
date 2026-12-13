@@ -24,13 +24,15 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
     public AudioClip sonidoFalla;
 
     [Header("Desecho")]
-    public GameObject prefabDesecho; 
+    public GameObject prefabDesecho;
 
     private bool quiereComprar = true;
     private float tiempoRestante = 0f;
     private System.Action callbackSalida;
     private bool atendidoOFrustrado = false;
     private int cantidadIngredientesPedido = 0;
+    private bool esClienteProtegidoTutorial = false;
+    private bool avisoLlegadaTutorialEnviado = false;
 
     private static readonly int AnimacionCaminar = Animator.StringToHash("Base Layer.Walk");
     private static readonly int AnimacionEspera = Animator.StringToHash("Base Layer.Idle");
@@ -53,7 +55,12 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
     public void InicializarComportamiento(bool compra, float tiempoCompra, float tiempoNoCompra, System.Action alSalir)
     {
-        quiereComprar = compra;
+        bool protegerPrimerCliente = TutorialDialogoManager.Instancia != null &&
+                                     TutorialDialogoManager.Instancia.DebeProtegerPrimerCliente;
+
+        esClienteProtegidoTutorial = protegerPrimerCliente;
+        avisoLlegadaTutorialEnviado = false;
+        quiereComprar = protegerPrimerCliente ? true : compra;
         atendidoOFrustrado = false;
         estadoActual = Estado.EsperandoAtencion;
 
@@ -63,7 +70,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         if (quiereComprar)
         {
             tiempoRestante = tiempoCompra;
-            GenerarPedidoNormal();
+            GenerarPedidoNormal(protegerPrimerCliente);
         }
         else
         {
@@ -76,6 +83,14 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
     {
         if (atendidoOFrustrado) return;
 
+        // El primer cliente del día de prueba no pierde paciencia
+        bool sinPacienciaPorTutorial = esClienteProtegidoTutorial &&
+                                       TutorialDialogoManager.Instancia != null &&
+                                       TutorialDialogoManager.Instancia.DebeProtegerPrimerCliente;
+
+        if (sinPacienciaPorTutorial)
+            return;
+
         tiempoRestante -= Time.deltaTime;
         if (tiempoRestante > 0f) return;
 
@@ -87,7 +102,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         Salir();
     }
 
-    private void GenerarPedidoNormal()
+    private void GenerarPedidoNormal(bool forzarPedido = false)
     {
         pedido.Clear();
 
@@ -109,6 +124,12 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
                     pedido.Enqueue(ingredienteAleatorio);
                 }
             }
+        }
+
+        // Garantiza un pedido no vacío si es el cliente del tutorial
+        if (forzarPedido && pedido.Count == 0)
+        {
+            pedido.Enqueue("Carne");
         }
 
         ActualizarTextoPedido();
@@ -157,10 +178,10 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
     public void ValidarYAtenderShawarma(ISimpleList<string> ingredientesShawarmaEntregado)
     {
         if (atendidoOFrustrado) return;
-        atendidoOFrustrado = true;
 
         if (EsPedidoCorrecto(ingredientesShawarmaEntregado))
         {
+            atendidoOFrustrado = true;
             estadoActual = Estado.Satisfecho;
             EntregaExitosa?.Invoke(this);
             if (sonidoExito != null)
@@ -173,8 +194,10 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
                 LogrosManager.Instancia.DesbloquearLogro("PrimeraVenta");
             }
 
+            TutorialDialogoManager.Instancia?.NotificarEntregaShawarma(true);
+
             if (miColaCliente == null
-    || !miColaCliente.TryEnviarASilla(this, out sillaReservada))
+                || !miColaCliente.TryEnviarASilla(this, out sillaReservada))
             {
                 EjecutarEstadoPararse();
             }
@@ -192,14 +215,36 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
                 AudioSource.PlayClipAtPoint(sonidoFalla, transform.position);
             }
 
-            Salir();
+            bool enDiaPrueba = TutorialDialogoManager.Instancia != null &&
+                               TutorialDialogoManager.Instancia.EsDiaDePruebaActivo;
+
+            TutorialDialogoManager.Instancia?.NotificarEntregaShawarma(false);
+
+            if (enDiaPrueba)
+            {
+                // Se queda esperando para reintentar en el día de prueba
+                estadoActual = Estado.EsperandoComida;
+            }
+            else
+            {
+                atendidoOFrustrado = true;
+                Salir();
+            }
         }
     }
-    
+
     public void AlLlegarAlPedido()
     {
         transform.Rotate(0f, 90f, 0f, Space.World);
         CambiarAnimacion(AnimacionEspera);
+
+        if (!avisoLlegadaTutorialEnviado &&
+            TutorialDialogoManager.Instancia != null &&
+            TutorialDialogoManager.Instancia.DebeProtegerPrimerCliente)
+        {
+            avisoLlegadaTutorialEnviado = true;
+            TutorialDialogoManager.Instancia.NotificarPrimerClienteListo();
+        }
     }
 
     public void EsperarEnFila() => CambiarAnimacion(AnimacionEspera);
@@ -218,7 +263,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
         StartCoroutine(ComerYSalir());
     }
-    
+
     private IEnumerator ComerYSalir()
     {
         yield return new WaitForSeconds(tiempoComiendo);
@@ -242,7 +287,6 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
     {
         if (entregados == null || entregados.Count != pedido.Count) return false;
 
-        // Copia del pedido para ir tachando los ingredientes entregados
         ISimpleList<string> copia = new SimpleArrayList<string>();
         copia.AddRange(pedido.ToArray());
         for (int i = 0; i < entregados.Count; i++)

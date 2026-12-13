@@ -185,7 +185,8 @@ public class ToolManager : MonoBehaviour
             if (infoCaja != null)
             {
                 GameObject nuevaSalsa = Instantiate(infoCaja.prefabContenido);
-
+                if (TutorialDialogoManager.Instancia != null)
+                    TutorialDialogoManager.Instancia.NotificarCajaAbierta();
                 tools.RemoveAt(0);
                 toolSprites.RemoveAt(0);
                 toolModels.RemoveAt(0);

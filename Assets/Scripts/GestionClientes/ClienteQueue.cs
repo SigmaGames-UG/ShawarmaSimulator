@@ -33,6 +33,10 @@ public class ClienteQueue : MonoBehaviour
 
     private float temporizadorSpawn = 0f;
 
+    private float intervaloSpawnBase;
+    private int maxClientesEnColaBase;
+    private bool bonusBaileUsadoHoy = false;
+
     private ISimpleQueue<Cliente> clientQueue = new SimpleLinkedQueue<Cliente>();
     private ISimpleList<Cliente> listaClientesEnEspera = new SimpleArrayList<Cliente>();
 
@@ -43,6 +47,9 @@ public class ClienteQueue : MonoBehaviour
     {
         if (Instancia == null) Instancia = this;
         else Destroy(gameObject);
+
+        intervaloSpawnBase = intervaloSpawn;
+        maxClientesEnColaBase = maxClientesEnCola;
     }
 
     private void Update()
@@ -142,7 +149,28 @@ public class ClienteQueue : MonoBehaviour
 
         Debug.Log("Cliente automático añadido a la posición " + indexEnFila + " de la fila.");
     }
+    public void ActivarBonusBaileDiario(float multiplicadorIntervalo, int clientesExtra)
+    {
+        // Solo permite activar el modificador 1 vez al día
+        if (bonusBaileUsadoHoy)
+        {
+            Debug.Log("Ya usaste el bonus de baile por hoy. Puedes seguir bailando, pero sin efecto extra en clientes.");
+            return;
+        }
 
+        bonusBaileUsadoHoy = true;
+        intervaloSpawn = Mathf.Max(1f, intervaloSpawnBase * multiplicadorIntervalo);
+        maxClientesEnCola = maxClientesEnColaBase + clientesExtra;
+
+        Debug.Log($"¡Bonus de baile activado! Nuevo intervalo: {intervaloSpawn}s | Máx. clientes en fila: {maxClientesEnCola}");
+    }
+
+    public void ReiniciarBonusDiario()
+    {
+        bonusBaileUsadoHoy = false;
+        intervaloSpawn = intervaloSpawnBase;
+        maxClientesEnCola = maxClientesEnColaBase;
+    }
     public void RemoverClienteDeCola(Cliente clienteAEliminar)
     {
         int indice = BuscarIndiceEnEspera(clienteAEliminar);

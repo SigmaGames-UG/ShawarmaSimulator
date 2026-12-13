@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 using System.Text;
@@ -61,6 +60,8 @@ public class DayManager : MonoBehaviour
 
     void Update()
     {
+        if (TutorialDialogoManager.Instancia != null && TutorialDialogoManager.Instancia.BloquearTeclado)
+            return;
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -77,6 +78,7 @@ public class DayManager : MonoBehaviour
         if (!localAbierto && !esperandoCierre &&
             Input.GetKeyDown(KeyCode.G))
         {
+            TutorialDialogoManager.Instancia?.NotificarDiaIniciado();
             AbrirLocal();
         }
 
@@ -118,6 +120,11 @@ public class DayManager : MonoBehaviour
     {
         ReiniciarEstadisticasDiarias();
 
+        if (ClienteQueue.Instancia != null)
+        {
+            ClienteQueue.Instancia.ReiniciarBonusDiario();
+        }
+
         localAbierto = true;
         esperandoCierre = false;
         horaActual = 11;
@@ -143,7 +150,6 @@ public class DayManager : MonoBehaviour
 
         Debug.Log("El local cerró. Ya no se registran estadísticas.");
     }
-
 
     public void RegistrarClienteAtendido()
     {
@@ -179,7 +185,6 @@ public class DayManager : MonoBehaviour
         else if (cantidad < 0)
             xpPerdidaHoy -= cantidad;
     }
-
 
     void TerminarDia()
     {
@@ -327,7 +332,6 @@ public class DayManager : MonoBehaviour
         }
     }
 
-
     public void MostrarEstadisticasEnPausa()
     {
         if (textoBalanceUI == null) return;
@@ -366,11 +370,9 @@ public class DayManager : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        if (panelEstadisticas != null) 
+        if (panelEstadisticas != null)
             panelEstadisticas.SetActive(false);
 
         panelAbierto = false;
     }
-
-
 }

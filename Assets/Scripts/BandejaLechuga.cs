@@ -24,6 +24,8 @@ public class BandejaLechuga : MonoBehaviour
     {
         porcionesActuales = porcionesTotales;
         ActualizarVisuales();
+        if (TutorialDialogoManager.Instancia != null)
+            TutorialDialogoManager.Instancia.NotificarIngredienteColocado();
     }
 
     public void SacarPorcion(ToolManager inventario)

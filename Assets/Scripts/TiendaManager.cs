@@ -98,6 +98,9 @@ public class TiendaManager : MonoBehaviour
 
     void Update()
     {
+
+        if (TutorialDialogoManager.Instancia != null && TutorialDialogoManager.Instancia.BloquearTeclado)
+            return;
         if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
         {
             uiCelular.SetActive(!uiCelular.activeSelf);
@@ -345,7 +348,8 @@ public class TiendaManager : MonoBehaviour
                     carritoIconos[i]
                 );
             }
-
+            if (TutorialDialogoManager.Instancia != null)
+                TutorialDialogoManager.Instancia.NotificarCompraRealizada();
             Debug.Log("¡Compra realizada con éxito por $" + costoTotal + "! Cajas generadas mediante Factory.");
             carritoPrefabs.Clear();
             carritoNombres.Clear();

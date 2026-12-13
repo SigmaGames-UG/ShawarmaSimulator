@@ -26,6 +26,8 @@ public class BaseTrompo : MonoBehaviour
         tieneTrompo = true;
         usosActuales = usosMaximos;
         ActualizarVisuales();
+        if (TutorialDialogoManager.Instancia != null)
+            TutorialDialogoManager.Instancia.NotificarIngredienteColocado();
     }
 
     public void SacarCarne(ToolManager inventario)

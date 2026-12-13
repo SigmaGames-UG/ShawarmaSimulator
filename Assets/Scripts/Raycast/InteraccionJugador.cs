@@ -36,6 +36,10 @@ public class InteraccionJugador : MonoBehaviour
 
     void Update()
     {
+
+        if (TutorialDialogoManager.Instancia != null && TutorialDialogoManager.Instancia.BloquearTeclado)
+            return; 
+        
         RaycastHit hit;
 
         if (Physics.SphereCast(
