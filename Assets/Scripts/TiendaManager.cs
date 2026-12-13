@@ -2,14 +2,22 @@ using ED262C;
 using System;
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class TiendaManager : MonoBehaviour
 {
+    [Header("Pantallas del Celular")]
     public GameObject uiCelular;
+    [Tooltip("Panel principal con los íconos de todas las apps")]
+    public GameObject panelInicioCelular;
+    [Tooltip("Panel contenedor de la app Mamazon (puede contener panelTienda y panelCarrito)")]
+    public GameObject panelAppMamazon;
+    [Tooltip("Arrastra aquí los paneles de tus futuras apps para que se oculten al volver al inicio")]
+    public GameObject[] panelesOtrasApps;
+
+    [Header("Sub-paneles de Mamazon")]
     public GameObject panelTienda;
     public GameObject panelCarrito;
     public Transform puntoEntrega;
@@ -98,16 +106,18 @@ public class TiendaManager : MonoBehaviour
 
     void Update()
     {
-
         if (TutorialDialogoManager.Instancia != null && TutorialDialogoManager.Instancia.BloquearTeclado)
             return;
+
         if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
         {
-            uiCelular.SetActive(!uiCelular.activeSelf);
+            bool abrir = !uiCelular.activeSelf;
+            uiCelular.SetActive(abrir);
 
-            if (uiCelular.activeSelf)
+            if (abrir)
             {
-                AbrirTienda();
+                // Ahora al abrir el celular siempre va a la pantalla de inicio con las apps
+                IrAInicioCelular();
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
 
@@ -119,6 +129,65 @@ public class TiendaManager : MonoBehaviour
             }
         }
     }
+
+    // --- NAVEGACIÓN DEL CELULAR ---
+
+    public void IrAInicioCelular()
+    {
+        OcultarTodasLasApps();
+
+        if (panelInicioCelular != null)
+            panelInicioCelular.SetActive(true);
+    }
+
+    /// <summary>
+    /// Asigna este método al evento OnClick() del botón/ícono de la app Mamazon.
+    /// </summary>
+    public void AbrirAppMamazon()
+    {
+        if (panelInicioCelular != null)
+            panelInicioCelular.SetActive(false);
+
+        OcultarTodasLasApps();
+
+        if (panelAppMamazon != null)
+            panelAppMamazon.SetActive(true);
+
+        AbrirTienda();
+    }
+
+    /// <summary>
+    /// Método genérico por si quieres abrir otra app desde un botón pasándole su panel por parámetro.
+    /// </summary>
+    public void AbrirOtraApp(GameObject panelDeLaApp)
+    {
+        if (panelInicioCelular != null)
+            panelInicioCelular.SetActive(false);
+
+        OcultarTodasLasApps();
+
+        if (panelDeLaApp != null)
+            panelDeLaApp.SetActive(true);
+    }
+
+    private void OcultarTodasLasApps()
+    {
+        if (opcionesFiltro != null) opcionesFiltro.SetActive(false);
+        if (panelAppMamazon != null) panelAppMamazon.SetActive(false);
+        if (panelTienda != null) panelTienda.SetActive(false);
+        if (panelCarrito != null) panelCarrito.SetActive(false);
+
+        if (panelesOtrasApps != null)
+        {
+            for (int i = 0; i < panelesOtrasApps.Length; i++)
+            {
+                if (panelesOtrasApps[i] != null)
+                    panelesOtrasApps[i].SetActive(false);
+            }
+        }
+    }
+
+    // --- LÓGICA DE TIENDA (MAMAZON) ---
 
     private void AlternarOpcionesFiltro()
     {
@@ -159,6 +228,10 @@ public class TiendaManager : MonoBehaviour
 
     public void AbrirTienda()
     {
+        // Seguridad: si por alguna razón intentan abrir la tienda sin estar en Mamazon, asegura que Mamazon esté activo
+        if (panelAppMamazon != null && !panelAppMamazon.activeSelf)
+            panelAppMamazon.SetActive(true);
+
         if (opcionesFiltro != null) opcionesFiltro.SetActive(false);
         if (panelTienda != null) panelTienda.SetActive(true);
         if (panelCarrito != null) panelCarrito.SetActive(false);
@@ -186,6 +259,7 @@ public class TiendaManager : MonoBehaviour
 
     public void CerrarCelular()
     {
+        OcultarTodasLasApps();
         if (uiCelular != null) uiCelular.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -196,61 +270,41 @@ public class TiendaManager : MonoBehaviour
     public void AñadirKetchup()
     {
         if (EstaDesbloqueado("Ketchup"))
-        {
             AgregarAlCarrito(prefabKetchup, "Ketchup", iconKetchup, precioKetchup);
-        }
         else
-        {
             Debug.Log("¡Ketchup bloqueado! Debes desbloquearlo con experiencia primero.");
-        }
     }
 
     public void AñadirMayo()
     {
         if (EstaDesbloqueado("Mayonesa"))
-        {
             AgregarAlCarrito(prefabMayo, "Mayonesa", iconMayo, precioMayo);
-        }
         else
-        {
             Debug.Log("¡Mayonesa bloqueada! Debes desbloquearla con experiencia primero.");
-        }
     }
 
     public void AñadirTarator()
     {
         if (EstaDesbloqueado("Tarator"))
-        {
             AgregarAlCarrito(prefabTarator, "Tarator", iconTarator, precioTarator);
-        }
         else
-        {
             Debug.Log("¡Tarator bloqueado! Debes desbloquearlo con experiencia primero.");
-        }
     }
 
     public void AñadirTrompo()
     {
         if (EstaDesbloqueado("Trompo") || EstaDesbloqueado("Carne") || true)
-        {
             AgregarAlCarrito(prefabtrompo, "Trompo", icontrompo, precioCarne);
-        }
         else
-        {
             Debug.Log("¡Trompo bloqueado!");
-        }
     }
 
     public void AñadirLechuga()
     {
         if (EstaDesbloqueado("Lechuga"))
-        {
             AgregarAlCarrito(prefablechuga, "Lechuga", iconLechuga, precioLechuga);
-        }
         else
-        {
             Debug.Log("¡Lechuga bloqueada!");
-        }
     }
 
     private bool EstaDesbloqueado(string nombreIngrediente)
@@ -278,6 +332,7 @@ public class TiendaManager : MonoBehaviour
 
         ActualizarResumenCarrito();
     }
+
     private void ActualizarResumenCarrito()
     {
         if (textoResumenCarrito == null) return;
@@ -314,6 +369,7 @@ public class TiendaManager : MonoBehaviour
 
         textoResumenCarrito.text = string.Join(", ", partesResumen.ToArray());
     }
+
     public void ComprarCarrito()
     {
         if (carritoPrefabs.Count == 0)
