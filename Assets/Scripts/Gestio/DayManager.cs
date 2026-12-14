@@ -124,7 +124,10 @@ public class DayManager : MonoBehaviour
         {
             ClienteQueue.Instancia.ReiniciarBonusDiario();
         }
-
+        if (TrappiManager.Instancia != null)
+        {
+            TrappiManager.Instancia.ReiniciarDiaTrappi();
+        }
         localAbierto = true;
         esperandoCierre = false;
         horaActual = 11;
@@ -138,8 +141,8 @@ public class DayManager : MonoBehaviour
 
         Debug.Log("Comienza el día " + diaActual);
     }
-
-    void LlegadaMedianoche()
+    
+void LlegadaMedianoche()
     {
         localAbierto = false;
         esperandoCierre = true;

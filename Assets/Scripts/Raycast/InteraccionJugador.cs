@@ -36,10 +36,9 @@ public class InteraccionJugador : MonoBehaviour
 
     void Update()
     {
-
         if (TutorialDialogoManager.Instancia != null && TutorialDialogoManager.Instancia.BloquearTeclado)
-            return; 
-        
+            return;
+
         RaycastHit hit;
 
         if (Physics.SphereCast(
@@ -69,6 +68,9 @@ public class InteraccionJugador : MonoBehaviour
 
             DesechoBasura desecho =
                 hit.collider.GetComponentInParent<DesechoBasura>();
+
+            PuntoEntregaTrappi puntoTrappi =
+                hit.collider.GetComponentInParent<PuntoEntregaTrappi>();
 
             UpdateHighlight(hit.collider.GetComponentInParent<AimGlow>());
 
@@ -290,6 +292,24 @@ public class InteraccionJugador : MonoBehaviour
                             Debug.Log("Necesitas tener un Shawarma preparado en la mano.");
                         }
                     }
+                }
+            }
+
+            else if (puntoTrappi != null)
+            {
+                if (inventario != null && inventario.ObtenerNombreActual() == "Shawarma")
+                {
+                    MostrarIconoYTexto(iconoTeclaE, "Dejar pedido para Trappi");
+
+                    if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                    {
+                        GameObject shawarmaEnMano = inventario.ObtenerObjetoFisicoActual();
+                        puntoTrappi.RecibirShawarma(shawarmaEnMano, inventario);
+                    }
+                }
+                else
+                {
+                    MostrarTexto("Punto de entrega Trappi (Necesitas un Shawarma)");
                 }
             }
 

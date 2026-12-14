@@ -420,4 +420,31 @@ public class TiendaManager : MonoBehaviour
             Debug.Log("Compra cancelada: No tienes suficiente dinero.");
         }
     }
+
+    public void AbrirAppTrappi()
+    {
+        if (TrappiManager.Instancia == null) return;
+
+        if (!TrappiManager.Instancia.PuedeAbrirseApp(out string motivo))
+        {
+            Debug.Log(motivo);
+            TrappiManager.Instancia.MostrarNotificacion(
+                TrappiManager.Instancia.iconoEntregaFallida,
+                TrappiManager.Instancia.sonidoFalla,
+                motivo
+            );
+            return;
+        }
+
+        if (panelInicioCelular != null)
+            panelInicioCelular.SetActive(false);
+
+        OcultarTodasLasApps();
+
+        if (TrappiManager.Instancia.panelAppTrappi != null)
+        {
+            TrappiManager.Instancia.panelAppTrappi.SetActive(true);
+            TrappiManager.Instancia.ActualizarInterfazApp();
+        }
+    }
 }

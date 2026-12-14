@@ -125,7 +125,19 @@ public class ManagerExperiencia : MonoBehaviour
 
         Debug.Log($"Venta correcta: +${pago} y +{xpGanada} XP");
     }
+    public void RegistrarVentaTrappi(int pagoConBonus, int xpGanada)
+    {
+        dineroActual += pagoConBonus;
+        ModificarXP(xpGanada);
 
+        if (DayManager.Instancia != null)
+        {
+            DayManager.Instancia.RegistrarVenta(pagoConBonus);
+        }
+
+        ActualizarInterfaz();
+        Debug.Log($"Entrega Trappi correcta: +${pagoConBonus} (+5%) y +{xpGanada} XP");
+    }
 
 
 
