@@ -348,28 +348,39 @@ public class TiendaManager : MonoBehaviour
             return;
         }
 
-        Dictionary<string, int> cantidades = new Dictionary<string, int>();
-        ISimpleList<string> ordenAparicion = new SimpleArrayList<string>();
+        ISimpleList<string> nombresUnicos = new SimpleArrayList<string>();
+        ISimpleList<int> cantidades = new SimpleArrayList<int>();
 
         for (int i = 0; i < carritoNombres.Count; i++)
         {
             string nombre = carritoNombres[i];
             if (string.IsNullOrEmpty(nombre)) continue;
 
-            if (!cantidades.ContainsKey(nombre))
+            int indiceExistente = -1;
+            for (int j = 0; j < nombresUnicos.Count; j++)
             {
-                cantidades[nombre] = 0;
-                ordenAparicion.Add(nombre);
+                if (nombresUnicos[j] == nombre)
+                {
+                    indiceExistente = j;
+                    break;
+                }
             }
 
-            cantidades[nombre]++;
+            if (indiceExistente == -1)
+            {
+                nombresUnicos.Add(nombre);
+                cantidades.Add(1);
+            }
+            else
+            {
+                cantidades[indiceExistente]++;
+            }
         }
 
         ISimpleList<string> partesResumen = new SimpleArrayList<string>();
-        for (int i = 0; i < ordenAparicion.Count; i++)
+        for (int i = 0; i < nombresUnicos.Count; i++)
         {
-            string nombre = ordenAparicion[i];
-            partesResumen.Add($"{cantidades[nombre]}x {nombre}");
+            partesResumen.Add($"{cantidades[i]}x {nombresUnicos[i]}");
         }
 
         textoResumenCarrito.text = string.Join(", ", partesResumen.ToArray());

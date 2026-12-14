@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
 using ED262C;
 
 public class LogrosManager : MonoBehaviour
@@ -26,7 +25,7 @@ public class LogrosManager : MonoBehaviour
 
     [Header("Lista de Logros e Imágenes asociadas")]
     public LogroVisual[] catalogoLogros = new LogroVisual[0];
-    private Dictionary<string, Sprite> diccionarioLogros = new Dictionary<string, Sprite>();
+    private ISimpleList<LogroVisual> listaLogros = new SimpleArrayList<LogroVisual>();
 
     void Awake()
     {
@@ -42,13 +41,37 @@ public class LogrosManager : MonoBehaviour
             }
         }
 
-        foreach (var logro in catalogoLogros)
+        for (int i = 0; i < catalogoLogros.Length; i++)
         {
-            if (!diccionarioLogros.ContainsKey(logro.idLogro))
+            if (!ExisteLogroEnLista(catalogoLogros[i].idLogro))
             {
-                diccionarioLogros.Add(logro.idLogro, logro.iconoLogro);
+                listaLogros.Add(catalogoLogros[i]);
             }
         }
+    }
+
+    private bool ExisteLogroEnLista(string idLogro)
+    {
+        for (int i = 0; i < listaLogros.Count; i++)
+        {
+            if (listaLogros[i].idLogro == idLogro)
+                return true;
+        }
+        return false;
+    }
+
+    private bool TryObtenerIconoLogro(string idLogro, out Sprite icono)
+    {
+        for (int i = 0; i < listaLogros.Count; i++)
+        {
+            if (listaLogros[i].idLogro == idLogro)
+            {
+                icono = listaLogros[i].iconoLogro;
+                return true;
+            }
+        }
+        icono = null;
+        return false;
     }
 
     void Start()
@@ -77,9 +100,9 @@ public class LogrosManager : MonoBehaviour
             audioSource.PlayOneShot(sonidoLogro);
         }
 
-        if (diccionarioLogros.ContainsKey(idLogro) && imagenLogroUI != null)
+        if (TryObtenerIconoLogro(idLogro, out Sprite icono) && imagenLogroUI != null)
         {
-            imagenLogroUI.sprite = diccionarioLogros[idLogro];
+            imagenLogroUI.sprite = icono;
             StopAllCoroutines();
             StartCoroutine(RutinaMostrarImagen());
         }

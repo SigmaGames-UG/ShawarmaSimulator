@@ -3,11 +3,20 @@ using UnityEngine;
 
 public class ArmadoShawarma : MonoBehaviour
 {
-    private ISimpleStack<GameObject> pilaIngredientes =
-        new SimpleArrayStack<GameObject>();
+    private readonly struct IngredienteApilado
+    {
+        public readonly GameObject Objeto;
+        public readonly string Nombre;
 
-    private ISimpleStack<string> nombresIngredientes =
-        new SimpleArrayStack<string>();
+        public IngredienteApilado(GameObject objeto, string nombre)
+        {
+            Objeto = objeto;
+            Nombre = nombre;
+        }
+    }
+
+    private ISimpleStack<IngredienteApilado> pilaIngredientes =
+        new SimpleArrayStack<IngredienteApilado>();
 
     public Transform puntoDeApoyo;
     public float alturaPorIngrediente = 0.05f;
@@ -35,36 +44,35 @@ public class ArmadoShawarma : MonoBehaviour
 
         GameObject prefabAUsar = null;
         string nombreDefinitivo = nombreIngredienteEnMano;
-
         Quaternion rotacionDeseada = Quaternion.identity;
 
         switch (nombreIngredienteEnMano)
         {
             case "Carne":
                 prefabAUsar = prefabCarnePlana;
-                rotacionDeseada = Quaternion.Euler(-90f, 180f, 0f); 
+                rotacionDeseada = Quaternion.Euler(-90f, 180f, 0f);
                 break;
 
             case "Lechuga":
             case "Porcion Lechuga":
                 prefabAUsar = prefabLechugaPlana;
                 nombreDefinitivo = "Lechuga";
-                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f); 
+                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f);
                 break;
 
             case "Ketchup":
                 prefabAUsar = prefabKetchupPlano;
-                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f); 
+                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f);
                 break;
 
             case "Mayonesa":
                 prefabAUsar = prefabMayoPlano;
-                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f); 
+                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f);
                 break;
 
             case "Tarator":
                 prefabAUsar = prefabtaratorplano;
-                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f); 
+                rotacionDeseada = Quaternion.Euler(0f, 0f, 0f);
                 break;
 
             default:
@@ -78,30 +86,24 @@ public class ArmadoShawarma : MonoBehaviour
         if (prefabAUsar == null) return;
 
         Vector3 posicionAlta = puntoDeApoyo.position + new Vector3(0, pilaIngredientes.Count * alturaPorIngrediente, 0);
-
         GameObject nuevoIngrediente = Instantiate(prefabAUsar, posicionAlta, rotacionDeseada);
 
-        pilaIngredientes.Push(nuevoIngrediente);
-        nombresIngredientes.Push(nombreDefinitivo);
+        pilaIngredientes.Push(new IngredienteApilado(nuevoIngrediente, nombreDefinitivo));
     }
-
 
     public void TirarShawarma()
     {
         while (!pilaIngredientes.IsEmpty)
         {
-            Destroy(pilaIngredientes.Pop());
-            nombresIngredientes.Pop();
+            Destroy(pilaIngredientes.Pop().Objeto);
         }
     }
 
     public void CerrarShawarma(ToolManager inventario)
     {
         GameObject nuevoShawarma = Instantiate(prefabShawarmaTerminado);
-
         DatosShawarma datos = nuevoShawarma.GetComponentInChildren<DatosShawarma>();
 
-        
         int cantidadTotal = pilaIngredientes.Count;
         string[] arrayTemporal = new string[cantidadTotal];
         ISimpleList<string> listaParaExperiencia = new SimpleArrayList<string>();
@@ -109,12 +111,11 @@ public class ArmadoShawarma : MonoBehaviour
         int indice = 0;
         while (!pilaIngredientes.IsEmpty)
         {
-            Destroy(pilaIngredientes.Pop());
+            IngredienteApilado apilado = pilaIngredientes.Pop();
+            Destroy(apilado.Objeto);
 
-            string nombreIng = nombresIngredientes.Pop();
-            arrayTemporal[indice] = nombreIng;
-
-            listaParaExperiencia.Add(nombreIng);
+            arrayTemporal[indice] = apilado.Nombre;
+            listaParaExperiencia.Add(apilado.Nombre);
 
             indice++;
         }
@@ -128,10 +129,9 @@ public class ArmadoShawarma : MonoBehaviour
 
         inventario.AgregarHerramienta(nombreShawarma, iconoShawarma, nuevoShawarma);
     }
+
     public int CantidadIngredientes()
     {
         return pilaIngredientes.Count;
     }
-
-
 }

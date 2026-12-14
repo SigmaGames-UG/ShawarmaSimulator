@@ -1,13 +1,36 @@
 using ED262C;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ClientePool : MonoBehaviour
 {
     public static ClientePool Instancia;
 
-    private Dictionary<string, ISimpleQueue<Cliente>> poolClientes = new Dictionary<string, ISimpleQueue<Cliente>>();
-    private Dictionary<Cliente, string> registroClaves = new Dictionary<Cliente, string>();
+    private class EntradaPool
+    {
+        public string Clave;
+        public ISimpleQueue<Cliente> Cola;
+
+        public EntradaPool(string clave)
+        {
+            Clave = clave;
+            Cola = new SimpleLinkedQueue<Cliente>();
+        }
+    }
+
+    private class RegistroCliente
+    {
+        public Cliente InstanciaCliente;
+        public string Clave;
+
+        public RegistroCliente(Cliente cliente, string clave)
+        {
+            InstanciaCliente = cliente;
+            Clave = clave;
+        }
+    }
+
+    private ISimpleList<EntradaPool> poolsPorClave = new SimpleArrayList<EntradaPool>();
+    private ISimpleList<RegistroCliente> registrosClaves = new SimpleArrayList<RegistroCliente>();
 
     void Awake()
     {
@@ -15,20 +38,39 @@ public class ClientePool : MonoBehaviour
         else Destroy(gameObject);
     }
 
+    private ISimpleQueue<Cliente> ObtenerOCrearCola(string clave)
+    {
+        for (int i = 0; i < poolsPorClave.Count; i++)
+        {
+            if (poolsPorClave[i].Clave == clave)
+                return poolsPorClave[i].Cola;
+        }
+
+        EntradaPool nuevaEntrada = new EntradaPool(clave);
+        poolsPorClave.Add(nuevaEntrada);
+        return nuevaEntrada.Cola;
+    }
+
+    private string BuscarClavePorCliente(Cliente cliente)
+    {
+        for (int i = 0; i < registrosClaves.Count; i++)
+        {
+            if (registrosClaves[i].InstanciaCliente == cliente)
+                return registrosClaves[i].Clave;
+        }
+        return null;
+    }
+
     public Cliente ObtenerCliente(Cliente prefabOriginal, Vector3 posicion, Quaternion rotacion)
     {
         string clave = prefabOriginal.name;
-
-        if (!poolClientes.ContainsKey(clave))
-        {
-            poolClientes[clave] = new SimpleLinkedQueue<Cliente>();
-        }
+        ISimpleQueue<Cliente> cola = ObtenerOCrearCola(clave);
 
         Cliente cliente;
 
-        if (poolClientes[clave].Count > 0)
+        if (cola.Count > 0)
         {
-            cliente = poolClientes[clave].Dequeue();
+            cliente = cola.Dequeue();
             cliente.transform.position = posicion;
             cliente.transform.rotation = rotacion;
             cliente.gameObject.SetActive(true);
@@ -36,7 +78,7 @@ public class ClientePool : MonoBehaviour
         else
         {
             cliente = Instantiate(prefabOriginal, posicion, rotacion);
-            registroClaves[cliente] = clave;
+            registrosClaves.Add(new RegistroCliente(cliente, clave));
         }
 
         return cliente;
@@ -48,17 +90,13 @@ public class ClientePool : MonoBehaviour
 
         cliente.gameObject.SetActive(false);
 
-        string clave = cliente.gameObject.name.Replace("(Clone)", "").Trim();
-        if (registroClaves.ContainsKey(cliente))
+        string clave = BuscarClavePorCliente(cliente);
+        if (string.IsNullOrEmpty(clave))
         {
-            clave = registroClaves[cliente];
+            clave = cliente.gameObject.name.Replace("(Clone)", "").Trim();
         }
 
-        if (!poolClientes.ContainsKey(clave))
-        {
-            poolClientes[clave] = new SimpleLinkedQueue<Cliente>();
-        }
-
-        poolClientes[clave].Enqueue(cliente);
+        ISimpleQueue<Cliente> cola = ObtenerOCrearCola(clave);
+        cola.Enqueue(cliente);
     }
 }
