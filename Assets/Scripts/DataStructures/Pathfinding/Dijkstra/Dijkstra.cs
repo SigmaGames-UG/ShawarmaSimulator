@@ -4,11 +4,11 @@ using System;
 public static class Dijkstra
 {
     public static bool TryFindPath<T>(
-        IGraph.IGraph<T> graph, T start, T goal, out T[] path)
+        IGraph<T> graph, T start, T goal, out T[] path)
     {
         path = Array.Empty<T>();
 
-        T[] vertices = graph.Vertices;
+        T[] vertices = graph.Vertices.ToArray();
         int startIndex = Array.IndexOf(vertices, start);
         int goalIndex = Array.IndexOf(vertices, goal);
 
@@ -54,12 +54,12 @@ public static class Dijkstra
             for (int i = 0; i < edges.Count; i++)
             {
                 Edge<T> edge = edges[i];
-                int neighbor = Array.IndexOf(vertices, edge.Destination);
+                int neighbor = Array.IndexOf(vertices, edge.to);
 
                 if (neighbor < 0 || settled[neighbor])
                     continue;
 
-                long candidate = cost[current] + edge.Weight;
+                long candidate = cost[current] + edge.weight;
 
                 if (candidate < cost[neighbor])
                 {

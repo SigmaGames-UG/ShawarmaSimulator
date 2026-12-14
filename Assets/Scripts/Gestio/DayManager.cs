@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Text;
+using ED262C;
 
 public class DayManager : MonoBehaviour
 {
@@ -205,6 +206,13 @@ void LlegadaMedianoche()
         );
 
         historialDiasAVL.Insert(estadisticasDia);
+        Debug.Log(
+         $"AVL | Día: {estadisticasDia.numeroDia} | " +
+         $"Puntaje: {estadisticasDia.BalanceXP} | " +
+         $"Nodos: {historialDiasAVL.Count} | " +
+         $"Altura: {historialDiasAVL.Height} | " +
+         $"Factor de balanceo: {historialDiasAVL.BalanceFactor}"
+         );
 
         string reporteDia = CrearReporteDia(estadisticasDia);
 
@@ -220,7 +228,7 @@ void LlegadaMedianoche()
                 textoBalanceUI.text =
                     reporteDia + "\n\n" + reporteSemanal;
 
-            historialDiasAVL.Clear();
+            historialDiasAVL = new AVL<DiaStats>();
             diaActual = 1;
         }
         else
@@ -260,7 +268,7 @@ void LlegadaMedianoche()
 
     string GenerarResumenSemanal()
     {
-        var dias = historialDiasAVL.ObtenerValoresEnOrden();
+        ISimpleList<DiaStats> dias = historialDiasAVL.InOrder(true);
 
         int totalAtendidos = 0;
         int totalCorrectos = 0;
@@ -272,16 +280,17 @@ void LlegadaMedianoche()
 
         StringBuilder reporte = new StringBuilder();
 
-        reporte.AppendLine("=== BALANCE SEMANAL ===");
+        reporte.AppendLine("=== RANKING SEMANAL POR XP ===");
 
         for (int i = 0; i < dias.Count; i++)
         {
             DiaStats dia = dias[i];
             reporte.AppendLine(
-                $"Día {dia.numeroDia}: " +
-                $"{dia.clientesAtendidos} atendidos, " +
-                $"{dia.shawarmasVendidos} correctos, " +
-                $"balance ${dia.BalanceNeto:0.##}"
+            $"{i + 1}° - Día {dia.numeroDia}: " +
+            $"{dia.BalanceXP} XP | " +
+            $"{dia.clientesAtendidos} atendidos, " +
+            $"{dia.shawarmasVendidos} correctos, " +
+            $"balance ${dia.BalanceNeto:0.##}"
             );
 
             totalAtendidos += dia.clientesAtendidos;

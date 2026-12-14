@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using ED262C;
 
 public class CarSpawner : MonoBehaviour
 {
@@ -21,9 +22,7 @@ public class CarSpawner : MonoBehaviour
     private void Awake()
     {
         autosDictionary =
-            new SimpleArrayDictionary<string, CarData>(
-                autos.Length
-            );
+    new SimpleArrayDictionary<string, CarData>();
 
         for (int i = 0; i < autos.Length; i++)
         {

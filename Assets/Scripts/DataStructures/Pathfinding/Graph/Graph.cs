@@ -1,7 +1,6 @@
 using ED262C;
 using System;
 using System.Collections.Generic;
-using static IGraph;
 
 public class Graph<T> : IGraph<T>
 {
@@ -16,7 +15,8 @@ public class Graph<T> : IGraph<T>
         this.createEdgeList = createEdgeList;
     }
 
-    public T[] Vertices => adjacency.Keys();
+    public ISimpleList<T> Vertices =>
+    new SimpleArrayList<T>(adjacency.Keys());
 
     public bool AddVertex(T vertex)
     {
@@ -48,7 +48,7 @@ public class Graph<T> : IGraph<T>
 
         if (index >= 0)
         {
-            if (edges[index].Weight == weight)
+            if (edges[index].weight == weight)
                 return false;
 
             edges.RemoveAt(index);
@@ -71,7 +71,7 @@ public class Graph<T> : IGraph<T>
             int index = FindEdgeIndex(edges, to);
 
             if (index >= 0)
-                return edges[index].Weight;
+                return edges[index].weight;
         }
 
         throw new InvalidOperationException("The requested edge does not exist.");
@@ -96,9 +96,11 @@ public class Graph<T> : IGraph<T>
         if (!adjacency.Remove(vertex))
             return false;
 
-        foreach (T remainingVertex in Vertices)
+        ISimpleList<T> vertices = Vertices;
+
+        for (int i = 0; i < vertices.Count; i++)
         {
-            RemoveEdge(remainingVertex, vertex);
+            RemoveEdge(vertices[i], vertex);
         }
 
         return true;
@@ -110,7 +112,7 @@ public class Graph<T> : IGraph<T>
         {
             Edge<T> edge = edges[i];
 
-            if (EqualityComparer<T>.Default.Equals(edge.Destination, destination))
+            if (EqualityComparer<T>.Default.Equals(edge.to, destination))
                 return i;
         }
 

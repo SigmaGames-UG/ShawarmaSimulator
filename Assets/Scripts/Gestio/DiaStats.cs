@@ -1,7 +1,7 @@
 
 using System;
 
-public class DiaStats : IComparable<DiaStats>
+public class DiaStats : IComparable
 {
     public int numeroDia;
 
@@ -46,11 +46,19 @@ public class DiaStats : IComparable<DiaStats>
         this.xpPerdida = xpPerdida;
     }
 
-    public int CompareTo(DiaStats otro)
+    public int CompareTo(object obj)
     {
-        if (otro == null)
+        if (obj == null)
             return 1;
 
-        return numeroDia.CompareTo(otro.numeroDia);
+        if (!(obj is DiaStats otro))
+            throw new ArgumentException("El objeto tiene que ser DiaStats");
+
+        int comparacion = BalanceXP.CompareTo(otro.BalanceXP);
+
+        if (comparacion == 0)
+            return numeroDia.CompareTo(otro.numeroDia);
+
+        return comparacion;
     }
 }

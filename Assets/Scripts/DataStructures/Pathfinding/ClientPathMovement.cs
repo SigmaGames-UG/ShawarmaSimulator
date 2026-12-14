@@ -10,7 +10,7 @@ public class ClientePathMovement : MonoBehaviour
 
 
     public bool TryMoveTo(
-        IGraph.IGraph<Transform> graph, Transform start, Transform destination, System.Action onArrival = null)
+        IGraph<Transform> graph, Transform start, Transform destination, System.Action onArrival = null)
     {
         if (!Dijkstra.TryFindPath(graph, start, destination, out Transform[] route))
             return false;

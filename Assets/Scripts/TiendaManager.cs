@@ -138,6 +138,8 @@ public class TiendaManager : MonoBehaviour
 
         if (panelInicioCelular != null)
             panelInicioCelular.SetActive(true);
+        else
+            AbrirTienda();
     }
 
     /// <summary>
@@ -205,6 +207,7 @@ public class TiendaManager : MonoBehaviour
         OrdenarBotones();
     }
 
+
     private void OrdenarBotones()
     {
         if (botonesIngredientes == null) return;
@@ -216,7 +219,8 @@ public class TiendaManager : MonoBehaviour
         }
         else
         {
-            CollectionSort.SortArray(botonesIngredientes);
+            CollectionSort.SortArray(botonesIngredientes,
+                (left, right) => left.CompareTo(right));
         }
 
         for (int i = 0; i < botonesIngredientes.Length; i++)
@@ -225,6 +229,7 @@ public class TiendaManager : MonoBehaviour
             rect.anchoredPosition = posicionesIngredientes[i];
         }
     }
+
 
     public void AbrirTienda()
     {

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using ED262C;
 
 public class LogrosManager : MonoBehaviour
 {
