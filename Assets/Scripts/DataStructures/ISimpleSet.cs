@@ -1,10 +1,17 @@
-public interface ISimpleSet<T>
+using System.Collections.Generic;
+using UnityEngine;
+
+public interface ISimpleSet<T> : IEnumerable<T>
 {
-    bool Add(T item);
-    bool Remove(T item);
-    bool Contains(T item);
-    void Clear();
-    int Count { get; }
-    bool IsEmpty { get; }
-    T[] ToArray(); 
+    public int Count { get; }
+    public bool IsEmpty { get; }
+    public bool Add(T item);
+    public bool Remove(T item);
+    public bool Contains(T item);
+    public void Clear();
+    public T[] ToArray();
+    public ISimpleSet<T> UnionWith(ISimpleSet<T> other);
+    public ISimpleSet<T> IntersectWith(ISimpleSet<T> other);
+    public ISimpleSet<T> DifferenceWith(ISimpleSet<T> other);
+
 }

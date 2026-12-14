@@ -1,15 +1,11 @@
-public class TreeNode<T>
+using UnityEngine;
+namespace ED262C
 {
-    public T Value;
-    public TreeNode<T> Left;
-    public TreeNode<T> Right;
-    public int Height; 
-
-    public TreeNode(T value)
+    public class TreeNode<T>
     {
-        Value = value;
-        Left = null;
-        Right = null;
-        Height = 1; 
+        public T Value;
+        public TreeNode<T> Left = null;
+        public TreeNode<T> Right = null;
+        public TreeNode(T value) => Value = value;
     }
 }

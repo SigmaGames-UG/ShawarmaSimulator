@@ -1,256 +1,161 @@
-using System;
+using System.Collections;
 using System.Collections.Generic;
-
-public class SimpleLinkedDictionary<TKey, TValue>
-    : ISimpleDictionary<TKey, TValue>
+using UnityEngine;
+namespace ED262C
 {
-    private DictionaryNode<TKey, TValue> first;
-    private DictionaryNode<TKey, TValue> last;
-
-    private int count;
-
-    public int Count
+    public class SimpleLinkedDictionary<TKey, TValue> : ISimpleDictionary<TKey, TValue>
     {
-        get { return count; }
-    }
+        DictionaryNode<TKey, TValue> first;
+        DictionaryNode<TKey, TValue> last;
+        int count = 0;
 
-    public bool IsEmpty
-    {
-        get { return count == 0; }
-    }
-
-    public SimpleLinkedDictionary()
-    {
-        first = null;
-        last = null;
-        count = 0;
-    }
-
-    public TValue this[TKey key]
-    {
-        get
+        public TValue this[TKey key]
         {
-            ValidateKey(key);
-
-            DictionaryNode<TKey, TValue> node =
-                GetNodeByKey(key);
-
-            if (node == null)
-                throw new KeyNotFoundException();
-
-            return node.value;
-        }
-
-        set
-        {
-            ValidateKey(key);
-
-            DictionaryNode<TKey, TValue> node =
-                GetNodeByKey(key);
-
-            if (node == null)
+            get
             {
-                ExecuteAdd(key, value);
+                if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+                DictionaryNode<TKey, TValue> node = GetNodeByKey(key);
+                if (node == null) throw new KeyNotFoundException();
+                return node.value;
             }
-            else
+            set
             {
-                node.value = value;
+                if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+                DictionaryNode<TKey, TValue> node = GetNodeByKey(key);
+                if (node == null) ExecuteAdd(key, value);
+                else node.value = value;
             }
         }
-    }
 
-    public void Add(TKey key, TValue value)
-    {
-        ValidateKey(key);
+        public int Count => count;
 
-        if (ContainsKey(key))
+        public bool IsEmpty => count == 0;
+
+        public void Add(TKey key, TValue value)
         {
-            throw new ArgumentException(
-                "La key ya existe en el Dictionary."
-            );
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            if (ContainsKey(key)) throw new System.ArgumentException("Key is already in Dictionary");
+            ExecuteAdd(key, value);
         }
 
-        ExecuteAdd(key, value);
-    }
+        public void Clear()
+        {
+            first = null;
+            last = null;
+            count = 0;
+        }
 
-    public bool TryAdd(TKey key, TValue value)
-    {
-        ValidateKey(key);
+        public bool ContainsKey(TKey key)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key is null");
+            return GetNodeByKey(key) != null;
+        }
 
-        if (ContainsKey(key))
+        public TKey[] Keys()
+        {
+            TKey[] result = new TKey[count];
+            DictionaryNode<TKey, TValue> current = first;
+            for (int i = 0; current != null; i++)
+            {
+                result[i] = current.key;
+                current = current.next;
+            }
+            return result;
+        }
+
+        public bool Remove(TKey key)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+
+            if (first == null) return false;
+            if (first.key.Equals(key))
+            {
+                first = first.next;
+                if (first == null) last = null;
+                count--;
+                return true;
+            }
+
+            DictionaryNode<TKey, TValue> current = first;
+            while (current.next != null)
+            {
+                if (current.next.key.Equals(key))
+                {
+                    if (current.next == last) last = current;
+                    current.next = current.next.next;
+                    count--;
+                    return true;
+                }
+                current = current.next;
+            }
             return false;
+        }
 
-        ExecuteAdd(key, value);
-
-        return true;
-    }
-
-    public bool ContainsKey(TKey key)
-    {
-        ValidateKey(key);
-
-        return GetNodeByKey(key) != null;
-    }
-
-    public bool TryGetValue(TKey key, out TValue value)
-    {
-        ValidateKey(key);
-
-        DictionaryNode<TKey, TValue> node =
-            GetNodeByKey(key);
-
-        if (node != null)
+        public bool TryAdd(TKey key, TValue value)
         {
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            if (ContainsKey(key)) return false;
+            ExecuteAdd(key, value);
+            return true;
+        }
+
+        public bool TryGetValue(TKey key, out TValue value)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            DictionaryNode<TKey, TValue> node = GetNodeByKey(key);
+            if (node == null)
+            {
+                value = default;
+                return false;
+            }
             value = node.value;
             return true;
         }
 
-        value = default;
-        return false;
-    }
-
-    public bool Remove(TKey key)
-    {
-        ValidateKey(key);
-
-        if (first == null)
-            return false;
-
-        // borrar el primero.
-        if (EqualityComparer<TKey>.Default.Equals(
-            first.key,
-            key))
+        public TValue[] Values()
         {
-            first = first.next;
-
-            count--;
-
-            if (first == null)
+            TValue[] result = new TValue[count];
+            DictionaryNode<TKey, TValue> current = first;
+            for (int i = 0; current != null; i++)
             {
-                last = null;
+                result[i] = current.value;
+                current = current.next;
             }
-
-            return true;
+            return result;
         }
-
-        DictionaryNode<TKey, TValue> current = first;
-
-        while (current.next != null)
+        private DictionaryNode<TKey, TValue> GetNodeByKey(TKey key)
         {
-            if (EqualityComparer<TKey>.Default.Equals(
-                current.next.key,
-                key))
+            DictionaryNode<TKey, TValue> current = first;
+            while (current != null)
             {
-                if (current.next == last)
-                {
-                    last = current;
-                }
-
-                current.next = current.next.next;
-
-                count--;
-
-                return true;
+                if (current.key.Equals(key)) return current;
+                current = current.next;
             }
+            return null;
+        }
+        private void ExecuteAdd(TKey key, TValue value)
+        {
+            DictionaryNode<TKey, TValue> newNode = new DictionaryNode<TKey, TValue>(key, value);
+            if (first == null) first = newNode;
+            else last.next = newNode;
+            last = newNode;
 
-            current = current.next;
+            count++;
         }
 
-        return false;
-    }
-
-    public void Clear()
-    {
-        first = null;
-        last = null;
-        count = 0;
-    }
-
-    public TKey[] Keys()
-    {
-        TKey[] keys = new TKey[count];
-
-        DictionaryNode<TKey, TValue> current = first;
-
-        int index = 0;
-
-        while (current != null)
+        public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
         {
-            keys[index] = current.key;
-
-            index++;
-            current = current.next;
-        }
-
-        return keys;
-    }
-
-    public TValue[] Values()
-    {
-        TValue[] values = new TValue[count];
-
-        DictionaryNode<TKey, TValue> current = first;
-
-        int index = 0;
-
-        while (current != null)
-        {
-            values[index] = current.value;
-
-            index++;
-            current = current.next;
-        }
-
-        return values;
-    }
-
-    private DictionaryNode<TKey, TValue> GetNodeByKey(
-        TKey key)
-    {
-        DictionaryNode<TKey, TValue> current = first;
-
-        while (current != null)
-        {
-            if (EqualityComparer<TKey>.Default.Equals(
-                current.key,
-                key))
+            DictionaryNode<TKey, TValue> current = first;
+            while (current != null)
             {
-                return current;
+                yield return new KeyValuePair<TKey, TValue>(current.key, current.value);
+                current = current.next;
             }
-
-            current = current.next;
         }
 
-        return null;
-    }
-
-    private void ExecuteAdd(TKey key, TValue value)
-    {
-        DictionaryNode<TKey, TValue> nuevo =
-            new DictionaryNode<TKey, TValue>(
-                key,
-                value
-            );
-
-        if (first == null)
+        IEnumerator IEnumerable.GetEnumerator()
         {
-            first = nuevo;
-            last = nuevo;
-        }
-        else
-        {
-            last.next = nuevo;
-            last = nuevo;
-        }
-
-        count++;
-    }
-
-    private void ValidateKey(TKey key)
-    {
-        if (key is null)
-        {
-            throw new ArgumentNullException(nameof(key));
+            return GetEnumerator();
         }
     }
 }

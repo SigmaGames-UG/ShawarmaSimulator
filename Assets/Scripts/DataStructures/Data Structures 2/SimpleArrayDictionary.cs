@@ -1,220 +1,161 @@
-using System;
+using System.Collections;
 using System.Collections.Generic;
-
-public class SimpleArrayDictionary<TKey, TValue>
-    : ISimpleDictionary<TKey, TValue>
+using UnityEngine;
+namespace ED262C
 {
-    private KeyValuePair<TKey, TValue>[] items;
-    private int count;
-
-    public int Count
+    public class SimpleArrayDictionary<TKey, TValue> : ISimpleDictionary<TKey, TValue>
     {
-        get { return count; }
-    }
+        KeyValuePair<TKey, TValue>[] internalArray;
+        int defaultCapacity = 10;
+        int count = 0;
 
-    public bool IsEmpty
-    {
-        get { return count == 0; }
-    }
+        public SimpleArrayDictionary() => internalArray = new KeyValuePair<TKey, TValue>[defaultCapacity];
 
-    public SimpleArrayDictionary(int capacity = 4)
-    {
-        if (capacity < 1)
-            capacity = 1;
 
-        items = new KeyValuePair<TKey, TValue>[capacity];
-        count = 0;
-    }
-
-    public TValue this[TKey key]
-    {
-        get
+        public TValue this[TKey key]
         {
-            ValidateKey(key);
-
-            int index = IndexOf(key);
-
-            if (index == -1)
-                throw new KeyNotFoundException();
-
-            return items[index].Value;
-        }
-
-        set
-        {
-            ValidateKey(key);
-
-            int index = IndexOf(key);
-        
-            // Si no existe
-            if (index == -1)
+            get
             {
-                ExecuteAdd(key, value);
+                if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+                int index = IndexOf(key);
+                if (index == -1) throw new KeyNotFoundException();
+                return internalArray[index].Value;
             }
-
-
-            // Si existe
-            else
+            set
             {
-                items[index] =
-                    new KeyValuePair<TKey, TValue>(key, value);
+                if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+                int index = IndexOf(key);
+                if (index == -1) ExecuteAdd(key, value);
+                else internalArray[index] = new KeyValuePair<TKey, TValue>(key, value);
             }
         }
-    }
 
-    public void Add(TKey key, TValue value)
-    {
-        ValidateKey(key);
+        public int Count => count;
 
-        if (ContainsKey(key))
-            throw new ArgumentException(
-                "La key ya existe en el Dictionary."
-            );
+        public bool IsEmpty => count == 0;
 
-        ExecuteAdd(key, value);
-    }
-
-    public bool TryAdd(TKey key, TValue value)
-    {
-        ValidateKey(key);
-
-        if (ContainsKey(key))
-            return false;
-
-        ExecuteAdd(key, value);
-
-        return true;
-    }
-
-    public bool ContainsKey(TKey key)
-    {
-        ValidateKey(key);
-
-        return IndexOf(key) != -1;
-    }
-
-    public bool TryGetValue(TKey key, out TValue value)
-    {
-        ValidateKey(key);
-
-        int index = IndexOf(key);
-
-        if (index != -1)
+        public void Add(TKey key, TValue value)
         {
-            value = items[index].Value;
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            if (ContainsKey(key)) throw new System.ArgumentException("Key is already in Dictionary");
+            ExecuteAdd(key, value);
+        }
+
+        public void Clear()
+        {
+            if (IsEmpty) return;
+            internalArray = new KeyValuePair<TKey, TValue>[defaultCapacity];
+            count = 0;
+
+        }
+
+        public bool ContainsKey(TKey key)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key is null");
+            return IndexOf(key) >= 0;
+        }
+
+        public bool Remove(TKey key)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+
+            int index = IndexOf(key);
+            if (index == -1) return false;
+            if (index != count - 1)
+            {
+                internalArray[index] = internalArray[count - 1];
+            }
+            internalArray[count - 1] = default;
+            count--;
+            return true;
+
+        }
+
+        public bool TryAdd(TKey key, TValue value)
+        {
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            if (ContainsKey(key)) return false;
+            ExecuteAdd(key, value);
             return true;
         }
 
-        value = default;
-        return false;
-    }
-
-    public bool Remove(TKey key)
-    {
-        ValidateKey(key);
-
-        int index = IndexOf(key);
-
-        if (index == -1)
-            return false;
-
-        int ultimoIndex = count - 1;
-
-       
-        items[index] = items[ultimoIndex];
-
-        items[ultimoIndex] = default;
-
-        count--;
-
-        return true;
-    }
-
-    public void Clear()
-    {
-        for (int i = 0; i < count; i++)
+        public bool TryGetValue(TKey key, out TValue value)
         {
-            items[i] = default;
-        }
-
-        count = 0;
-    }
-
-    public TKey[] Keys()
-    {
-        TKey[] keys = new TKey[count];
-
-        for (int i = 0; i < count; i++)
-        {
-            keys[i] = items[i].Key;
-        }
-
-        return keys;
-    }
-
-    public TValue[] Values()
-    {
-        TValue[] values = new TValue[count];
-
-        for (int i = 0; i < count; i++)
-        {
-            values[i] = items[i].Value;
-        }
-
-        return values;
-    }
-
-    private int IndexOf(TKey key)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            if (EqualityComparer<TKey>.Default.Equals(
-                items[i].Key,
-                key))
+            if (key == null) throw new System.ArgumentNullException("Key cannot be null");
+            int index = IndexOf(key);
+            if (index == -1)
             {
-                return i;
+                value = default;
+                return false;
             }
+            value = internalArray[index].Value;
+            return true;
+        }
+        public TKey[] Keys()
+        {
+            TKey[] result = new TKey[count];
+
+            for (int i = 0; i < count; i++)
+                result[i] = internalArray[i].Key;
+            return result;
+        }
+        public TValue[] Values()
+        {
+            TValue[] result = new TValue[count];
+
+            for (int i = 0; i < count; i++)
+                result[i] = internalArray[i].Value;
+            return result;
+        }
+        void ValidateSize(int nextIndex)
+        {
+            if (nextIndex >= internalArray.Length) Resize(nextIndex);
         }
 
-        return -1;
-    }
-
-    private void ExecuteAdd(TKey key, TValue value)
-    {
-        ValidateSize();
-
-        items[count] =
-            new KeyValuePair<TKey, TValue>(key, value);
-
-        count++;
-    }
-
-    private void ValidateSize()
-    {
-        if (count >= items.Length)
+        void Resize(int targetAmount)
         {
-            Resize(items.Length * 2);
-        }
-    }
+            int currentLength = internalArray.Length;
 
-    private void Resize(int newSize)
-    {
-        KeyValuePair<TKey, TValue>[] nuevoArray =
-            new KeyValuePair<TKey, TValue>[newSize];
+            while (targetAmount > currentLength)
+                currentLength *= 2;
 
-        for (int i = 0; i < count; i++)
-        {
-            nuevoArray[i] = items[i];
+            // Creamos un array del doble de largo que el actual
+            KeyValuePair<TKey, TValue>[] nextArray = new KeyValuePair<TKey, TValue>[currentLength];
+
+            // Copiamos todo lo que hay en el array actual al nuevo
+            for (int i = 0; i < count; i++)
+                nextArray[i] = internalArray[i];
+
+            // Reemplazamos el array actual por el nuevo
+            internalArray = nextArray;
         }
 
-        items = nuevoArray;
-    }
 
-    private void ValidateKey(TKey key)
-    {
-        if (key is null)
+        int IndexOf(TKey key)
         {
-            throw new ArgumentNullException(nameof(key));
+            for (int i = 0; i < count; i++)
+            {
+                if (internalArray[i].Key.Equals(key)) return i;
+            }
+            return -1;
+        }
+        //Esta funcion asume que ya fueron hechos los chequeos 
+        void ExecuteAdd(TKey key, TValue value)
+        {
+            ValidateSize(count + 1);
+            internalArray[count] = new KeyValuePair<TKey, TValue>(key, value);
+            count++;
+        }
+
+        public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
+        {
+            for (int i = 0; i < count; i++)
+                yield return internalArray[i];
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }

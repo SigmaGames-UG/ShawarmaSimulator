@@ -1,15 +1,16 @@
-public class DictionaryNode<TKey, TValue>
+using UnityEngine;
+namespace ED262C
 {
-    public TKey key;
-    public TValue value;
-
-    public DictionaryNode<TKey, TValue> next;
-
-    public DictionaryNode(TKey key, TValue value)
+    public class DictionaryNode<TKey, TValue>
     {
-        this.key = key;
-        this.value = value;
+        public TKey key;
+        public TValue value;
+        public DictionaryNode<TKey, TValue> next;
 
-        next = null;
+        public DictionaryNode(TKey key, TValue value)
+        {
+            this.key = key;
+            this.value = value;
+        }
     }
 }

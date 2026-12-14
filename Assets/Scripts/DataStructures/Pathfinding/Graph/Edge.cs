@@ -1,26 +1,25 @@
-using System.Collections.Generic;
-
-public class Edge<T>
+using UnityEngine;
+namespace ED262C
 {
-    
-    public T Destination { get; }
-    public int Weight { get; }
-
-    public Edge(T destination, int weight)
+    public class Edge<T>
     {
-        Destination = destination;
-        Weight = weight;
-    }
+        public T to;
+        public int weight;
 
-    public override bool Equals(object obj)
-    {
-        return obj is Edge<T> other
-            && EqualityComparer<T>.Default.Equals(Destination, other.Destination)
-            && Weight == other.Weight;
-    }
+        public Edge(T to, int weight)
+        {
+            this.to = to;
+            this.weight = weight;
+        }
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != GetType()) return false;
+            Edge<T> other = (Edge<T>)obj;
 
-    public override int GetHashCode()
-    {
-        return (Destination, Weight).GetHashCode();
+            if (other.to == null || !other.to.Equals(to)) return false;
+            if (other.weight != weight) return false;
+            return true;
+
+        }
     }
 }

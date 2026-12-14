@@ -1,24 +1,19 @@
-public interface ISimpleDictionary<TKey, TValue>
+using System.Collections.Generic;
+using UnityEngine;
+namespace ED262C
 {
-    TValue this[TKey key] { get; set; }
-
-    int Count { get; }
-
-    bool IsEmpty { get; }
-
-    void Add(TKey key, TValue value);
-
-    bool TryAdd(TKey key, TValue value);
-
-    bool Remove(TKey key);
-
-    bool ContainsKey(TKey key);
-
-    bool TryGetValue(TKey key, out TValue value);
-
-    void Clear();
-
-    TKey[] Keys();
-
-    TValue[] Values();
+    public interface ISimpleDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TValue>>
+    {
+        public TValue this[TKey key] { get; set; }
+        public int Count { get; }
+        public bool IsEmpty { get; }
+        public void Add(TKey key, TValue value);
+        public bool Remove(TKey key);
+        public bool ContainsKey(TKey key);
+        public bool TryAdd(TKey key, TValue value);
+        public bool TryGetValue(TKey key, out TValue value);
+        public void Clear();
+        public TKey[] Keys();
+        public TValue[] Values();
+    }
 }
