@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
-using System.Linq;
 using System.Collections;
-using System.Collections.Generic;
+using ED262C;
 
 
 namespace TMPro.Examples
@@ -64,8 +63,8 @@ namespace TMPro.Examples
             TMP_MeshInfo[] cachedMeshInfoVertexData = textInfo.CopyMeshInfoVertexData();
 
             // Allocations for sorting of the modified scales
-            List<float> modifiedCharScale = new List<float>();
-            List<int> scaleSortingOrder = new List<int>();
+            ISimpleList<float> modifiedCharScale = new SimpleArrayList<float>();
+            ISimpleList<int> scaleSortingOrder = new SimpleArrayList<int>();
 
             hasTextChanged = true;
 
@@ -168,13 +167,15 @@ namespace TMPro.Examples
                     destinationColors32[vertexIndex + 3] = sourceColors32[vertexIndex + 3];
                 }
 
+                CollectionSort.SortList(scaleSortingOrder,
+                    (a, b) => modifiedCharScale[a].CompareTo(modifiedCharScale[b]));
+                int[] sortingOrder = scaleSortingOrder.ToArray();
+
                 // Push changes into meshes
                 for (int i = 0; i < textInfo.meshInfo.Length; i++)
                 {
-                    //// Sort Quads based modified scale
-                    scaleSortingOrder.Sort((a, b) => modifiedCharScale[a].CompareTo(modifiedCharScale[b]));
-
-                    textInfo.meshInfo[i].SortGeometry(scaleSortingOrder);
+                    // TMP accepts arrays through IList<int>; no built-in List is needed.
+                    textInfo.meshInfo[i].SortGeometry(sortingOrder);
 
                     // Updated modified vertex attributes
                     textInfo.meshInfo[i].mesh.vertices = textInfo.meshInfo[i].vertices;

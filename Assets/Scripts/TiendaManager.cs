@@ -10,11 +10,11 @@ public class TiendaManager : MonoBehaviour
 {
     [Header("Pantallas del Celular")]
     public GameObject uiCelular;
-    [Tooltip("Panel principal con los íconos de todas las apps")]
+    [Tooltip("Panel principal con los Ã­conos de todas las apps")]
     public GameObject panelInicioCelular;
     [Tooltip("Panel contenedor de la app Mamazon (puede contener panelTienda y panelCarrito)")]
     public GameObject panelAppMamazon;
-    [Tooltip("Arrastra aquí los paneles de tus futuras apps para que se oculten al volver al inicio")]
+    [Tooltip("Arrastra aquÃ­ los paneles de tus futuras apps para que se oculten al volver al inicio")]
     public GameObject[] panelesOtrasApps;
 
     [Header("Sub-paneles de Mamazon")]
@@ -130,7 +130,7 @@ public class TiendaManager : MonoBehaviour
         }
     }
 
-    // --- NAVEGACIÓN DEL CELULAR ---
+    // --- NAVEGACIÃ“N DEL CELULAR ---
 
     public void IrAInicioCelular()
     {
@@ -143,7 +143,7 @@ public class TiendaManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Asigna este método al evento OnClick() del botón/ícono de la app Mamazon.
+    /// Asigna este mÃ©todo al evento OnClick() del botÃ³n/Ã­cono de la app Mamazon.
     /// </summary>
     public void AbrirAppMamazon()
     {
@@ -159,7 +159,7 @@ public class TiendaManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Método genérico por si quieres abrir otra app desde un botón pasándole su panel por parámetro.
+    /// MÃ©todo genÃ©rico por si quieres abrir otra app desde un botÃ³n pasÃ¡ndole su panel por parÃ¡metro.
     /// </summary>
     public void AbrirOtraApp(GameObject panelDeLaApp)
     {
@@ -189,7 +189,7 @@ public class TiendaManager : MonoBehaviour
         }
     }
 
-    // --- LÓGICA DE TIENDA (MAMAZON) ---
+    // --- LÃ“GICA DE TIENDA (MAMAZON) ---
 
     private void AlternarOpcionesFiltro()
     {
@@ -233,7 +233,7 @@ public class TiendaManager : MonoBehaviour
 
     public void AbrirTienda()
     {
-        // Seguridad: si por alguna razón intentan abrir la tienda sin estar en Mamazon, asegura que Mamazon esté activo
+        // Seguridad: si por alguna razÃ³n intentan abrir la tienda sin estar en Mamazon, asegura que Mamazon estÃ© activo
         if (panelAppMamazon != null && !panelAppMamazon.activeSelf)
             panelAppMamazon.SetActive(true);
 
@@ -272,44 +272,44 @@ public class TiendaManager : MonoBehaviour
         if (scriptCamara != null) scriptCamara.enabled = true;
     }
 
-    public void AñadirKetchup()
+    public void AÃ±adirKetchup()
     {
         if (EstaDesbloqueado("Ketchup"))
             AgregarAlCarrito(prefabKetchup, "Ketchup", iconKetchup, precioKetchup);
         else
-            Debug.Log("¡Ketchup bloqueado! Debes desbloquearlo con experiencia primero.");
+            Debug.Log("Â¡Ketchup bloqueado! Debes desbloquearlo con experiencia primero.");
     }
 
-    public void AñadirMayo()
+    public void AÃ±adirMayo()
     {
         if (EstaDesbloqueado("Mayonesa"))
             AgregarAlCarrito(prefabMayo, "Mayonesa", iconMayo, precioMayo);
         else
-            Debug.Log("¡Mayonesa bloqueada! Debes desbloquearla con experiencia primero.");
+            Debug.Log("Â¡Mayonesa bloqueada! Debes desbloquearla con experiencia primero.");
     }
 
-    public void AñadirTarator()
+    public void AÃ±adirTarator()
     {
         if (EstaDesbloqueado("Tarator"))
             AgregarAlCarrito(prefabTarator, "Tarator", iconTarator, precioTarator);
         else
-            Debug.Log("¡Tarator bloqueado! Debes desbloquearlo con experiencia primero.");
+            Debug.Log("Â¡Tarator bloqueado! Debes desbloquearlo con experiencia primero.");
     }
 
-    public void AñadirTrompo()
+    public void AÃ±adirTrompo()
     {
         if (EstaDesbloqueado("Trompo") || EstaDesbloqueado("Carne") || true)
             AgregarAlCarrito(prefabtrompo, "Trompo", icontrompo, precioCarne);
         else
-            Debug.Log("¡Trompo bloqueado!");
+            Debug.Log("Â¡Trompo bloqueado!");
     }
 
-    public void AñadirLechuga()
+    public void AÃ±adirLechuga()
     {
         if (EstaDesbloqueado("Lechuga"))
             AgregarAlCarrito(prefablechuga, "Lechuga", iconLechuga, precioLechuga);
         else
-            Debug.Log("¡Lechuga bloqueada!");
+            Debug.Log("Â¡Lechuga bloqueada!");
     }
 
     private bool EstaDesbloqueado(string nombreIngrediente)
@@ -325,7 +325,7 @@ public class TiendaManager : MonoBehaviour
     {
         if (prefab == null)
         {
-            Debug.LogError("¡El prefab de " + nombre + " no está asignado en el Inspector de TiendaManager!");
+            Debug.LogError("Â¡El prefab de " + nombre + " no estÃ¡ asignado en el Inspector de TiendaManager!");
             return;
         }
 
@@ -333,7 +333,7 @@ public class TiendaManager : MonoBehaviour
         carritoNombres.Add(nombre);
         carritoIconos.Add(icono);
         carritoPrecios.Add(precio);
-        Debug.Log("Añadido al carrito: " + nombre + " ($" + precio + ")");
+        Debug.Log("AÃ±adido al carrito: " + nombre + " ($" + precio + ")");
 
         ActualizarResumenCarrito();
     }
@@ -344,7 +344,7 @@ public class TiendaManager : MonoBehaviour
 
         if (carritoNombres.Count == 0)
         {
-            textoResumenCarrito.text = "Carrito vacío";
+            textoResumenCarrito.text = "Carrito vacÃ­o";
             return;
         }
 
@@ -390,13 +390,13 @@ public class TiendaManager : MonoBehaviour
     {
         if (carritoPrefabs.Count == 0)
         {
-            Debug.Log("El carrito está vacío.");
+            Debug.Log("El carrito estÃ¡ vacÃ­o.");
             return;
         }
 
         if (prefabCaja == null || puntoEntrega == null)
         {
-            Debug.LogError("¡Falta asignar el prefabCaja o el puntoEntrega en el TiendaManager!");
+            Debug.LogError("Â¡Falta asignar el prefabCaja o el puntoEntrega en el TiendaManager!");
             return;
         }
 
@@ -422,7 +422,7 @@ public class TiendaManager : MonoBehaviour
             }
             if (TutorialDialogoManager.Instancia != null)
                 TutorialDialogoManager.Instancia.NotificarCompraRealizada();
-            Debug.Log("¡Compra realizada con éxito por $" + costoTotal + "! Cajas generadas mediante Factory.");
+            Debug.Log("Â¡Compra realizada con Ã©xito por $" + costoTotal + "! Cajas generadas mediante Factory.");
             carritoPrefabs.Clear();
             carritoNombres.Clear();
             carritoIconos.Clear();

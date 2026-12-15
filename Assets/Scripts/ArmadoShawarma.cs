@@ -77,7 +77,7 @@ public class ArmadoShawarma : MonoBehaviour
 
             default:
                 Debug.LogWarning(
-                    "Aún no configuraste un modelo plano para: "
+                    "AÃºn no configuraste un modelo plano para: "
                     + nombreIngredienteEnMano
                 );
                 return;

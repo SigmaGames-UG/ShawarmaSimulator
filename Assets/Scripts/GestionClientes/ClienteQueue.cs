@@ -1,7 +1,6 @@
 using ED262C;
 using TMPro;
 using UnityEngine;
-using System.Collections.Generic;
 
 public class ClienteQueue : MonoBehaviour
 {
@@ -12,7 +11,7 @@ public class ClienteQueue : MonoBehaviour
     [SerializeField] private Cliente[] listaPrefabsClientes = new Cliente[0];
 
     [SerializeField] private PathfindingGraph pathfinding;
-    private readonly HashSet<Transform> sillasReservadas = new();
+    private readonly ISimpleSet<Transform> sillasReservadas = new SimpleArraySet<Transform>();
 
     [SerializeField] private Transform spawnPoint;
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerDeath : MonoBehaviour
 {
-    [Header("Física del atropello")]
+    [Header("FÃ­sica del atropello")]
     public float fuerzaGolpe = 45f;
     public float fuerzaVertical = 15f;
     public float fuerzaGiro = 10f;
@@ -20,7 +20,7 @@ public class PlayerDeath : MonoBehaviour
     private Rigidbody rb;
     private CharacterController characterController;
     private CapsuleCollider colliderFisico;
-    private Yahya movimiento;
+    private PlayerControler movimiento;
 
     private bool derribado = false;
 
@@ -38,7 +38,7 @@ public class PlayerDeath : MonoBehaviour
                 this
             );
         }
-        movimiento = GetComponent<Yahya>();
+        movimiento = GetComponent<PlayerControler>();
 
         if (rb != null)
         {

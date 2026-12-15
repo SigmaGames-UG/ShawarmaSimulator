@@ -23,7 +23,7 @@ public class LogrosManager : MonoBehaviour
         public Sprite iconoLogro;
     }
 
-    [Header("Lista de Logros e Imágenes asociadas")]
+    [Header("Lista de Logros e ImÃ¡genes asociadas")]
     public LogroVisual[] catalogoLogros = new LogroVisual[0];
     private ISimpleList<LogroVisual> listaLogros = new SimpleArrayList<LogroVisual>();
 
@@ -87,7 +87,7 @@ public class LogrosManager : MonoBehaviour
         if (!logrosDesbloqueados.Contains(idLogro))
         {
             logrosDesbloqueados.Add(idLogro);
-            Debug.Log("¡Logro desbloqueado: " + idLogro + "!");
+            Debug.Log("Â¡Logro desbloqueado: " + idLogro + "!");
 
             MostrarNotificacionLogro(idLogro);
         }

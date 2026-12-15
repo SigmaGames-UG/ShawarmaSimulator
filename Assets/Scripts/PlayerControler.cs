@@ -1,11 +1,11 @@
 using UnityEngine;
 
-public class Yahya : MonoBehaviour
+public class PlayerControler : MonoBehaviour
 {
-    [Header("Configuración de Movimiento")]
+    [Header("ConfiguraciÃ³n de Movimiento")]
     public float velocidad = 5f;
     public float gravedad = -9.81f; 
-    [Header("Configuración de Cámara")]
+    [Header("ConfiguraciÃ³n de CÃ¡mara")]
     public float sensibilidadMouse = 0.75f;
     public Transform camaraJugador;
 
