@@ -387,18 +387,18 @@ public class TutorialDialogoManager : MonoBehaviour
     {
         string[] textosPorDefecto =
         {
-            "Con que vos sos el pelotudo que compro este carrito?",
-            "Ay pibe, pero no te dijeron que nadie come shawarmas ya?",
-            "Mira, en esta zona hay mucha competencia, asi que vas a tener que hacer algo para destacar.",
-            "Pero primero lo basico, con TAB abris el telefono. Ahi podes comprar los ingredientes.",
-            "Ah joya, la tenes atada, ahora con la E recoges la caja y con T la abris.",
-            "Perfecto, ahora los tenes que poner en su lugar con la E.",
-            "Bueno bien, con la tecla G empieza el dia.",
-            "Uy primer cliente, con la tecla R tomas y entregas la comanda, con la R cortas los ingredientes y con la E van al shawarma..",
-            "Listo campeon, hay mas cosas, pero creo que eso podes descubrirlo solo.",
-            "Vamos de nuevo, intenta leer bien la comanda.",
-            "La musica y el baile capaz te ayude a atraer clientes, solo digo ;)",
-            "Suerte pibe, la vas a necesitar, ojala no te fundas."
+            "Con que vos sos el salame que compró este carrito?",
+            "Ay pibe, ¿pero no te dijeron que nadie come shawarma ya?",
+            "Mirá, en esta zona hay mucha competencia, así que vas a tener que hacer algo para destacar.",
+            "Pero primero lo básico, con 'TAB' abrís el telefono. Ahí podés comprar los ingredientes.",
+            "Ah joya, la tenes clara, ahora con 'E' recogés la caja y con 'T' la abrís.",
+            "Perfecto, ahora los tenés que poner en su lugar con 'E'.",
+            "Bueno bien, con 'G' empieza el día.",
+            "Upa, primer cliente, con 'R' tomas y entregas la comanda, con 'R' cortas la carne y con 'E' la agregás al shawarma.",
+            "Listo campeón. Hay más cosas, pero creo que eso podés descubrirlo solo.",
+            "Vamos de nuevo, intentá leer bien la comanda.",
+            "La musica y el baile capaz te ayuden a atraer clientes, es una idea nomás.",
+            "Suerte pibe, la vas a necesitar, ojalá no te fundas."
         };
 
         if (frases == null || frases.Length != 12)
