@@ -28,6 +28,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
     private bool quiereComprar = true;
     private float tiempoRestante = 0f;
+    private bool pacienciaIniciada = false;
     private System.Action callbackSalida;
     private bool atendidoOFrustrado = false;
     private int cantidadIngredientesPedido = 0;
@@ -62,6 +63,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         avisoLlegadaTutorialEnviado = false;
         quiereComprar = protegerPrimerCliente ? true : compra;
         atendidoOFrustrado = false;
+        pacienciaIniciada = false;
         estadoActual = Estado.EsperandoAtencion;
 
         if (animator != null && animator.runtimeAnimatorController != null && animator.HasState(0, AnimacionCaminar))
@@ -81,9 +83,9 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
     void Update()
     {
-        if (atendidoOFrustrado) return;
+        if (atendidoOFrustrado || !pacienciaIniciada) return;
 
-        // El primer cliente del día de prueba no pierde paciencia
+        // El primer cliente del dÃ­a de prueba no pierde paciencia
         bool sinPacienciaPorTutorial = esClienteProtegidoTutorial &&
                                        TutorialDialogoManager.Instancia != null &&
                                        TutorialDialogoManager.Instancia.DebeProtegerPrimerCliente;
@@ -126,7 +128,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
             }
         }
 
-        // Garantiza un pedido no vacío si es el cliente del tutorial
+        // Garantiza un pedido no vacÃ­o si es el cliente del tutorial
         if (forzarPedido && pedido.Count == 0)
         {
             pedido.Enqueue("Carne");
@@ -156,7 +158,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
         if (estadoActual == Estado.EsperandoAtencion)
         {
             estadoActual = Estado.EsperandoComida;
-            Debug.Log("¡Orden tomada! Ahora prepara el shawarma.");
+            Debug.Log("Â¡Orden tomada! Ahora prepara el shawarma.");
         }
     }
 
@@ -167,7 +169,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
     public string ObtenerTextoPedido()
     {
-        if (pedido == null || pedido.Count == 0) return "Vacío";
+        if (pedido == null || pedido.Count == 0) return "VacÃ­o";
 
         string[] itemsPedido = pedido.ToArray();
         string resultado = string.Join(" + ", itemsPedido);
@@ -222,7 +224,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
             if (enDiaPrueba)
             {
-                // Se queda esperando para reintentar en el día de prueba
+                // Se queda esperando para reintentar en el dÃ­a de prueba
                 estadoActual = Estado.EsperandoComida;
             }
             else
@@ -235,6 +237,7 @@ public class Cliente : MonoBehaviour, IPrototipo<Cliente>
 
     public void AlLlegarAlPedido()
     {
+        pacienciaIniciada = true;
         transform.Rotate(0f, 90f, 0f, Space.World);
         CambiarAnimacion(AnimacionEspera);
 

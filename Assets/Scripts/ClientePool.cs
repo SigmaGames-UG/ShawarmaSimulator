@@ -4,6 +4,24 @@ using UnityEngine;
 public class ClientePool : MonoBehaviour
 {
     public static ClientePool Instancia;
+    [SerializeField, Min(1)] private int maxClientes = 8;
+
+    public void Preparar(Cliente[] prefabs)
+    {
+        if (registrosClaves.Count > 0 || prefabs == null || prefabs.Length == 0) return;
+        Transform root = new GameObject("Available customers").transform;
+        root.SetParent(transform);
+        root.gameObject.SetActive(false);
+        for (int i = 0; i < maxClientes; i++)
+        {
+            Cliente prefab = prefabs[i % prefabs.Length];
+            if (prefab == null) continue;
+            Cliente cliente = Instantiate(prefab, root);
+            cliente.gameObject.SetActive(false);
+            registrosClaves.Add(new RegistroCliente(cliente, prefab.name));
+            ObtenerOCrearCola(prefab.name).Enqueue(cliente);
+        }
+    }
 
     private class EntradaPool
     {
@@ -71,12 +89,26 @@ public class ClientePool : MonoBehaviour
         if (cola.Count > 0)
         {
             cliente = cola.Dequeue();
+            cliente.transform.SetParent(transform);
             cliente.transform.position = posicion;
             cliente.transform.rotation = rotacion;
             cliente.gameObject.SetActive(true);
         }
         else
         {
+            if (registrosClaves.Count >= maxClientes)
+            {
+                for (int i = 0; i < poolsPorClave.Count; i++)
+                    if (!poolsPorClave[i].Cola.IsEmpty)
+                    {
+                        cliente = poolsPorClave[i].Cola.Dequeue();
+                        cliente.transform.SetParent(transform);
+                        cliente.transform.SetPositionAndRotation(posicion, rotacion);
+                        cliente.gameObject.SetActive(true);
+                        return cliente;
+                    }
+                return null;
+            }
             cliente = Instantiate(prefabOriginal, posicion, rotacion);
             registrosClaves.Add(new RegistroCliente(cliente, clave));
         }
@@ -86,7 +118,7 @@ public class ClientePool : MonoBehaviour
 
     public void DevolverCliente(Cliente cliente)
     {
-        if (cliente == null) return;
+        if (cliente == null || !cliente.gameObject.activeSelf) return;
 
         cliente.gameObject.SetActive(false);
 

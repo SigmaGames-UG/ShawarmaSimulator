@@ -8,7 +8,7 @@ public class ClienteQueue : MonoBehaviour
     public static ClienteQueue Instancia;
 
     [Header("Lista de Prefabs de Clientes")]
-    [Tooltip("Arrastra aquí varios prefabs de personajes diferentes.")]
+    [Tooltip("Arrastra aquÃ­ varios prefabs de personajes diferentes.")]
     [SerializeField] private Cliente[] listaPrefabsClientes = new Cliente[0];
 
     [SerializeField] private PathfindingGraph pathfinding;
@@ -20,12 +20,11 @@ public class ClienteQueue : MonoBehaviour
     HandObserver handObserver = new HandObserver();
     XPObserver xpObserver = new XPObserver();
 
-    [Header("Configuración de Rotación del Modelo")]
+    [Header("ConfiguraciÃ³n de RotaciÃ³n del Modelo")]
     [SerializeField] private Vector3 rotacionExtraOffset = new Vector3(0f, 0f, 90f);
 
-    [Header("Configuración de la Fila y Spawn")]
-    public int maxClientesEnCola = 3;
-    public float separacionFila = 2.5f;
+    [Header("ConfiguraciÃ³n de la Fila y Spawn")]
+    public int maxClientesEnCola = 8;
     public float intervaloSpawn = 10f;
     [Range(0f, 1f)] public float probabilidadCompra = 0.7f;
     public float tiempoEsperaComprador = 30f;
@@ -52,11 +51,13 @@ public class ClienteQueue : MonoBehaviour
         maxClientesEnColaBase = maxClientesEnCola;
     }
 
+    private void Start() => ClientePool.Instancia?.Preparar(listaPrefabsClientes);
+
     private void Update()
     {
         if (EsLocalAbierto())
         {
-            if (listaClientesEnEspera.Count < maxClientesEnCola)
+            if (pathfinding != null && listaClientesEnEspera.Count < Mathf.Min(maxClientesEnCola, pathfinding.QueuePositions.Length))
             {
                 temporizadorSpawn += Time.deltaTime;
                 if (temporizadorSpawn >= intervaloSpawn)
@@ -78,25 +79,42 @@ public class ClienteQueue : MonoBehaviour
             || !cliente.TryGetComponent(out ClientePathMovement movement))
             return false;
 
-        Transform[] sillas = { pathfinding.Chair1, pathfinding.Chair2, pathfinding.Chair3 };
+        Transform origen = movement.CurrentNode != null ? movement.CurrentNode : pathfinding.Order;
+        Transform mejorSilla = null;
+        long menorCosto = long.MaxValue;
 
-        foreach (Transform silla in sillas)
+        foreach (Transform silla in pathfinding.Chairs)
         {
-            if (silla == null || !sillasReservadas.Add(silla))
+            if (silla == null || sillasReservadas.Contains(silla))
                 continue;
 
-            if (movement.TryMoveTo(pathfinding.Graph, pathfinding.Order, silla, cliente.AlLlegarASilla))
-            {
-                sillaReservada = silla;
-                RemoverClienteDeCola(cliente);
-                return true;
-                
-            }
+            if (!Dijkstra.TryFindPath(pathfinding.Graph, origen, silla, out Transform[] ruta))
+                continue;
 
-            sillasReservadas.Remove(silla);
+            long costoTotal = 0;
+            for (int i = 0; i < ruta.Length - 1; i++)
+                costoTotal += pathfinding.Graph.GetWeight(ruta[i], ruta[i + 1]);
+
+            if (costoTotal < menorCosto)
+            {
+                menorCosto = costoTotal;
+                mejorSilla = silla;
+            }
         }
 
-        return false;
+        if (mejorSilla == null) return false;
+
+        sillasReservadas.Add(mejorSilla);
+        if (!movement.TryMoveTo(pathfinding.Graph, origen, mejorSilla, cliente.AlLlegarASilla))
+        {
+            sillasReservadas.Remove(mejorSilla);
+            return false;
+        }
+
+        sillaReservada = mejorSilla;
+        RemoverClienteDeCola(cliente);
+        Debug.Log($"Silla elegida: {mejorSilla.name}. Costo total: {menorCosto}", cliente);
+        return true;
     }
 
     public void LiberarSilla(Transform silla)
@@ -115,6 +133,8 @@ public class ClienteQueue : MonoBehaviour
 
     public void CreateClientAutomatico()
     {
+        if (pathfinding == null || pathfinding.Graph == null || pathfinding.Spawn == null
+            || ClientePool.Instancia == null || listaClientesEnEspera.Count >= Mathf.Min(maxClientesEnCola, pathfinding.QueuePositions.Length)) return;
         if (listaPrefabsClientes == null || listaPrefabsClientes.Length == 0 || spawnPoint == null) return;
 
         Cliente prefabAleatorio = listaPrefabsClientes[Random.Range(0, listaPrefabsClientes.Length)];
@@ -122,11 +142,21 @@ public class ClienteQueue : MonoBehaviour
 
         int indexEnFila = listaClientesEnEspera.Count;
 
-        Vector3 posicionEnFila = ObtenerPosicionEnFila(indexEnFila);
+        Transform destino = pathfinding.QueuePositions[indexEnFila];
+        if (destino == null || !Dijkstra.TryFindPath(pathfinding.Graph, pathfinding.Spawn, destino, out _)) return;
+        Vector3 posicionEnFila = pathfinding.Spawn.position;
 
         Quaternion rotacionFinal = spawnPoint.rotation * Quaternion.Euler(rotacionExtraOffset);
 
         Cliente newClient = ClientePool.Instancia.ObtenerCliente(prefabAleatorio, posicionEnFila, rotacionFinal);
+        if (newClient == null) return;
+        if (!newClient.TryGetComponent(out ClientePathMovement movement))
+        {
+            ClientePool.Instancia.DevolverCliente(newClient);
+            Debug.LogError("Customer prefab needs ClientePathMovement.", prefabAleatorio);
+            return;
+        }
+        movement.InitializeAt(pathfinding.Spawn);
 
         handObserver.Suscribir(newClient);
         dayObserver.Suscribir(newClient);
@@ -142,16 +172,13 @@ public class ClienteQueue : MonoBehaviour
             RemoverClienteDeCola(newClient);
         });
 
-        if (indexEnFila == 0)
-            EnviarPrimeroAlPedido();
-        else
-            newClient.EsperarEnFila();
+        EnviarAPosicion(newClient, indexEnFila);
 
-        Debug.Log("Cliente automático añadido a la posición " + indexEnFila + " de la fila.");
+        Debug.Log("Cliente automÃ¡tico aÃ±adido a la posiciÃ³n " + indexEnFila + " de la fila.");
     }
     public void ActivarBonusBaileDiario(float multiplicadorIntervalo, int clientesExtra)
     {
-        // Solo permite activar el modificador 1 vez al día
+        // Solo permite activar el modificador 1 vez al dÃ­a
         if (bonusBaileUsadoHoy)
         {
             Debug.Log("Ya usaste el bonus de baile por hoy. Puedes seguir bailando, pero sin efecto extra en clientes.");
@@ -162,7 +189,7 @@ public class ClienteQueue : MonoBehaviour
         intervaloSpawn = Mathf.Max(1f, intervaloSpawnBase * multiplicadorIntervalo);
         maxClientesEnCola = maxClientesEnColaBase + clientesExtra;
 
-        Debug.Log($"¡Bonus de baile activado! Nuevo intervalo: {intervaloSpawn}s | Máx. clientes en fila: {maxClientesEnCola}");
+        Debug.Log($"Â¡Bonus de baile activado! Nuevo intervalo: {intervaloSpawn}s | MÃ¡x. clientes en fila: {maxClientesEnCola}");
     }
 
     public void ReiniciarBonusDiario()
@@ -194,9 +221,6 @@ public class ClienteQueue : MonoBehaviour
         }
         clientQueue = colaTemporal;
 
-        if (indice == 0)
-            EnviarPrimeroAlPedido();
-
         ActualizarTodasLasPosiciones();
     }
 
@@ -212,43 +236,31 @@ public class ClienteQueue : MonoBehaviour
 
     public bool EsPrimeroEnFila(Cliente cliente)
     {
-        return !clientQueue.IsEmpty && clientQueue.Peek() == cliente;
+        return !clientQueue.IsEmpty && clientQueue.Peek() == cliente
+            && cliente.TryGetComponent(out ClientePathMovement movement)
+            && !movement.IsMoving && movement.CurrentNode == pathfinding.Order;
     }
 
-    private void EnviarPrimeroAlPedido()
+    private void EnviarAPosicion(Cliente cliente, int indice)
     {
-        if (clientQueue.IsEmpty) return;
-
-        Cliente primero = clientQueue.Peek();
-        if (primero == null) return;
-
-        primero.MoveTo(ObtenerPosicionEnFila(0));
-        if (pathfinding != null && pathfinding.Graph != null
-            && primero.TryGetComponent(out ClientePathMovement movement)
-            && movement.TryMoveTo(pathfinding.Graph, pathfinding.Spawn, pathfinding.Order, primero.AlLlegarAlPedido))
+        if (cliente == null || !cliente.TryGetComponent(out ClientePathMovement movement)) return;
+        Transform destino = pathfinding.QueuePositions[indice];
+        if (!movement.IsMoving && movement.CurrentNode == destino) return;
+        if (movement.TryMoveTo(pathfinding.Graph, movement.CurrentNode, destino, () =>
         {
-            primero.CaminarAlPedido();
-        }
-        else
-        {
-            primero.EsperarEnFila();
-        }
-    }
-
-    private Vector3 ObtenerPosicionEnFila(int indice)
-    {
-        Vector3 direccionFila = -spawnPoint.forward;
-        direccionFila.y = 0f;
-        return spawnPoint.position + direccionFila.normalized * (indice * separacionFila);
+            if (indice == 0) cliente.AlLlegarAlPedido();
+            else cliente.EsperarEnFila();
+        })) cliente.CaminarAlPedido();
+        else Debug.LogError("No route to queue position " + indice, cliente);
     }
 
     public void ActualizarTodasLasPosiciones()
     {
-        for (int i = 1; i < listaClientesEnEspera.Count; i++)
+        for (int i = 0; i < listaClientesEnEspera.Count; i++)
         {
             Cliente cliente = listaClientesEnEspera[i];
             if (cliente != null)
-                cliente.MoveTo(ObtenerPosicionEnFila(i));
+                EnviarAPosicion(cliente, i);
         }
     }
 
@@ -256,7 +268,7 @@ public class ClienteQueue : MonoBehaviour
     {
         if (textoPedidosUI == null) return;
 
-        string textoFinal = "ÓRDENES ACTIVAS:\n\n";
+        string textoFinal = "Ã“RDENES ACTIVAS:\n\n";
         int ordenesPendientes = 0;
 
         int n = clientQueue.Count;

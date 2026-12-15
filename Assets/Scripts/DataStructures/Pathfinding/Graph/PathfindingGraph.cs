@@ -4,52 +4,32 @@ using UnityEngine;
 public class PathfindingGraph : MonoBehaviour
 {
     public Graph<Transform> Graph { get; private set; }
-    public Transform Spawn { get; private set; }
-    public Transform Order { get; private set; }
-    public Transform Chair1 { get; private set; }
-    public Transform Chair2 { get; private set; }
-    public Transform Chair3 { get; private set; }
+    [SerializeField] private Transform entrance;
+    [Tooltip("Index 0 is the counter, followed by waiting positions.")]
+    [SerializeField] private Transform[] queuePositions = new Transform[0];
+    [SerializeField] private Transform[] chairs = new Transform[0];
+    public Transform Spawn => entrance;
+    public Transform Order => queuePositions.Length > 0 ? queuePositions[0] : null;
+    public Transform[] QueuePositions => queuePositions;
+    public Transform[] Chairs => chairs;
 
     private void Awake()
     {
-        Spawn = transform.Find("Spawn");
-        Order = transform.Find("Order");
-        Chair1 = transform.Find("Chair1");
-        Chair2 = transform.Find("Chair2");
-        Chair3 = transform.Find("Chair3");
-
-        if (Spawn == null || Order == null || Chair1 == null || Chair2 == null || Chair3 == null)
-        {
-            Debug.Log("uno de los transforms es null");
-            return;
-        }
-
         Graph = new Graph<Transform>(
             new SimpleLinkedDictionary<Transform, ISimpleList<Edge<Transform>>>(),
             () => new SimpleLinkedList<Edge<Transform>>());
 
-        Graph.AddVertex(Spawn);
-        Graph.AddVertex(Order);
-        Graph.AddVertex(Chair1);
-        Graph.AddVertex(Chair2);
-        Graph.AddVertex(Chair3);
-
-        Graph.AddEdge(Spawn, Order, 3);
-        Graph.AddEdge(Order, Chair1, 4);
-        Graph.AddEdge(Order, Chair2, 5);
-        Graph.AddEdge(Order, Chair3, 6);
+        WaypointNode[] nodes = GetComponentsInChildren<WaypointNode>();
+        foreach (WaypointNode node in nodes) Graph.AddVertex(node.transform);
+        foreach (WaypointNode node in nodes)
+            foreach (WaypointNode.Connection connection in node.connections)
+            {
+                if (connection.destination == null || !Graph.ContainsVertex(connection.destination.transform)) continue;
+                int weight = Mathf.Max(0, connection.weight);
+                Graph.AddEdge(node.transform, connection.destination.transform, weight);
+                if (connection.bidirectional)
+                    Graph.AddEdge(connection.destination.transform, node.transform, weight);
+            }
         
-    }
-    [SerializeField] private ClientePathMovement testClient;
-
-    private void Start()
-    {
-        if (Graph == null || testClient == null)
-            return;
-
-        testClient.transform.position = Spawn.position;
-
-        if (!testClient.TryMoveTo(Graph, Spawn, Chair2))
-            Debug.LogWarning("No route from Spawn to Chair2.", this);
     }
 }
